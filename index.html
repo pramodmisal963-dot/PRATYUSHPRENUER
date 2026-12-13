@@ -74,41 +74,38 @@
 }
 
 
-/* Refined bilingual language control */
-.language-switch{
-  display:inline-flex;align-items:center;gap:3px;padding:4px;
-  border:1px solid #eadde3;border-radius:12px;
-  background:#fbf7f9;white-space:nowrap;flex-shrink:0;
-  box-shadow:0 2px 8px rgba(69,16,39,.035);
-}
-.language-switch .language-label{
-  padding:0 7px 0 8px;color:#8a7882;
-  font:700 9px "DM Sans",sans-serif;letter-spacing:1.1px;
-}
-.language-switch button{
-  appearance:none;border:1px solid transparent;border-radius:8px;
-  background:transparent;color:#6f626b;
-  padding:7px 11px;min-width:39px;
-  font:700 10px Poppins,sans-serif;line-height:1.2;
-  cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .2s ease;
-}
-.language-switch button:hover{color:var(--wine);background:#f3e7ed}
-.language-switch button[aria-pressed="true"]{
-  color:#fff;background:var(--wine);
-  border-color:var(--wine);box-shadow:0 3px 8px rgba(116,27,64,.2);
-}
-.language-switch button:focus-visible{
-  outline:2px solid var(--wine2);outline-offset:2px;
-}
-@media(max-width:1000px){
-  .language-switch .language-label{display:none}
-  .language-switch button{padding:7px 9px}
-}
-@media(max-width:540px){
-  .language-switch{padding:3px;border-radius:10px}
-  .language-switch button{padding:7px 8px;font-size:9px;min-width:34px}
-}
 
+/* Premium compact language selector — wine theme */
+.language-switch{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center;justify-content:center;gap:2px;
+  width:max-content;min-width:max-content;flex:0 0 auto;
+  padding:3px;border:1px solid #e8d8e0;border-radius:999px;
+  background:#f8f2f5;box-shadow:inset 0 1px 2px rgba(69,16,39,.04);
+  white-space:nowrap;overflow:visible;
+}
+.language-switch .language-label{display:none!important}
+.language-switch button{
+  display:inline-flex!important;flex:0 0 auto;align-items:center;justify-content:center;
+  width:auto;min-width:42px;height:32px;margin:0;padding:0 12px;
+  border:0!important;border-radius:999px;background:transparent!important;
+  color:#695761;font:600 11px "DM Sans",sans-serif;line-height:1;
+  white-space:nowrap;cursor:pointer;box-shadow:none!important;
+  transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.language-switch button:hover{background:#efE2e9!important;color:var(--wine)}
+.language-switch button[aria-pressed="true"]{
+  background:var(--wine)!important;color:#fff!important;
+  box-shadow:0 2px 7px rgba(116,27,64,.22)!important;
+}
+.language-switch button:focus-visible{outline:2px solid var(--wine2);outline-offset:3px}
+@media(max-width:820px){
+  .nav-actions{gap:7px}
+  .language-switch button{height:31px;padding:0 10px;font-size:10px}
+}
+@media(max-width:420px){
+  .language-switch button{min-width:36px;height:30px;padding:0 8px;font-size:10px}
+}
 </style>
 </head>
 <body>
