@@ -209,14 +209,66 @@
   .nav-actions .btn.primary.small{display:none}
 }
 
+
+/* Simplified primary navigation with an accessible Other menu */
+.nav{gap:clamp(10px,1vw,16px)}
+.nav-dropdown{position:relative;display:flex;align-items:center}
+.nav-dropdown-toggle{
+  display:inline-flex;align-items:center;gap:5px;
+  border:0;background:transparent;padding:8px 2px;
+  color:#514650;font:700 10px Poppins,sans-serif;
+  white-space:nowrap;cursor:pointer;
+}
+.nav-dropdown-toggle:hover,.nav-dropdown.open .nav-dropdown-toggle{color:var(--wine)}
+.nav-dropdown-toggle span{font-size:14px;line-height:1;transition:transform .2s ease}
+.nav-dropdown.open .nav-dropdown-toggle span{transform:rotate(180deg)}
+.nav-dropdown-menu{
+  display:none;position:absolute;top:calc(100% + 12px);right:0;
+  min-width:185px;padding:7px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 16px 38px rgba(64,20,42,.14);z-index:90;
+}
+.nav-dropdown.open .nav-dropdown-menu{display:grid;gap:2px}
+.nav-dropdown-menu a{
+  display:block;padding:10px 12px;border-radius:9px;
+  color:#554852;font:600 11px "DM Sans",sans-serif;
+}
+.nav-dropdown-menu a:hover{background:#f8f1f5;color:var(--wine)}
+@media(max-width:1180px){
+ .nav-dropdown{width:100%;display:block}
+ .nav-dropdown-toggle{font-size:12px;padding:2px 0}
+ .nav-dropdown-menu{
+   position:static;min-width:0;margin:7px 0 0 10px;
+   padding:5px 8px;border:0;border-left:2px solid #ead6e0;
+   border-radius:0;box-shadow:none;background:#fcf8fa;
+ }
+ .nav-dropdown-menu a{padding:9px 10px}
+}
+
 </style>
 </head>
 <body>
 <div class="topbar"><div class="container"><span>✦ Learn Skills. Build Careers. Create Entrepreneurs.</span><span>Promoted by <b>PRATYUSH RETAILS PVT. LTD.</b></span></div></div>
 <header class="site-header"><div class="container nav-wrap">
 <a class="brand" href="#home"><span class="brand-mark">P</span><span>PRATYUSH<small>SKILLPRENEUR</small></span></a>
-<nav class="nav" id="mainNav">
-<a href="#home">Home</a><a href="#about">About</a><a href="#verticals">Verticals</a><a href="#courses">Courses</a><a href="#packages">Packages</a><a href="#referral">Referral</a><a href="#marketplace">Projects</a><a href="#lms">LMS</a><a href="#career">Career</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+<nav class="nav" id="mainNav" aria-label="Main navigation">
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#courses">Courses</a>
+<a href="#packages">Packages</a>
+<a href="#career">Career</a>
+<a href="#contact">Contact</a>
+<div class="nav-dropdown" id="otherDropdown">
+<button type="button" class="nav-dropdown-toggle" id="otherToggle" aria-expanded="false" aria-controls="otherMenu">Other <span aria-hidden="true">⌄</span></button>
+<div class="nav-dropdown-menu" id="otherMenu">
+<a href="#verticals">Our Verticals</a>
+<a href="#referral">Referral</a>
+<a href="#marketplace">Projects</a>
+<a href="#lms">Learning Portal</a>
+<a href="#roadmap">Roadmap</a>
+<a href="#faq">FAQ</a>
+</div>
+</div>
 </nav>
 <div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
 </div></header>
@@ -634,8 +686,17 @@ document.getElementById("langMr").addEventListener("click",()=>applySiteLanguage
 let selectedLanguage="en";try{selectedLanguage=localStorage.getItem("pratyush-language")||"en"}catch(e){}
 applySiteLanguage(selectedLanguage);
 const mainNav=document.getElementById("mainNav"),menuButton=document.getElementById("menuToggle");
+const otherDropdown=document.getElementById("otherDropdown"),otherToggle=document.getElementById("otherToggle");
 if(menuButton&&mainNav)menuButton.addEventListener("click",()=>mainNav.classList.toggle("open"));
-if(mainNav)mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>mainNav.classList.remove("open")));
+if(otherToggle&&otherDropdown)otherToggle.addEventListener("click",()=>{
+ const isOpen=otherDropdown.classList.toggle("open");
+ otherToggle.setAttribute("aria-expanded",isOpen?"true":"false");
+});
+if(mainNav)mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
+ mainNav.classList.remove("open");
+ if(otherDropdown)otherDropdown.classList.remove("open");
+ if(otherToggle)otherToggle.setAttribute("aria-expanded","false");
+}));
 document.querySelectorAll(".filter-btn").forEach(btn=>btn.addEventListener("click",()=>{
  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
  const filter=btn.dataset.filter;document.querySelectorAll(".course-card").forEach(card=>card.style.display=(filter==="all"||card.dataset.category===filter)?"block":"none");
