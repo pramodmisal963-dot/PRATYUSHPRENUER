@@ -73,6 +73,42 @@
   .feature:before{height:105px}
 }
 
+
+/* Refined bilingual language control */
+.language-switch{
+  display:inline-flex;align-items:center;gap:3px;padding:4px;
+  border:1px solid #eadde3;border-radius:12px;
+  background:#fbf7f9;white-space:nowrap;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(69,16,39,.035);
+}
+.language-switch .language-label{
+  padding:0 7px 0 8px;color:#8a7882;
+  font:700 9px "DM Sans",sans-serif;letter-spacing:1.1px;
+}
+.language-switch button{
+  appearance:none;border:1px solid transparent;border-radius:8px;
+  background:transparent;color:#6f626b;
+  padding:7px 11px;min-width:39px;
+  font:700 10px Poppins,sans-serif;line-height:1.2;
+  cursor:pointer;transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.language-switch button:hover{color:var(--wine);background:#f3e7ed}
+.language-switch button[aria-pressed="true"]{
+  color:#fff;background:var(--wine);
+  border-color:var(--wine);box-shadow:0 3px 8px rgba(116,27,64,.2);
+}
+.language-switch button:focus-visible{
+  outline:2px solid var(--wine2);outline-offset:2px;
+}
+@media(max-width:1000px){
+  .language-switch .language-label{display:none}
+  .language-switch button{padding:7px 9px}
+}
+@media(max-width:540px){
+  .language-switch{padding:3px;border-radius:10px}
+  .language-switch button{padding:7px 8px;font-size:9px;min-width:34px}
+}
+
 </style>
 </head>
 <body>
@@ -82,7 +118,7 @@
 <nav class="nav" id="mainNav">
 <a href="#home">Home</a><a href="#about">About</a><a href="#verticals">Verticals</a><a href="#courses">Courses</a><a href="#packages">Packages</a><a href="#referral">Referral</a><a href="#marketplace">Projects</a><a href="#lms">LMS</a><a href="#career">Career</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
 </nav>
-<div class="nav-actions"><div class="language-switch" role="group" aria-label="Choose language"><button type="button" id="langEn" aria-pressed="true">English</button><button type="button" id="langMr" aria-pressed="false">मराठी</button></div><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
+<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-grid">
