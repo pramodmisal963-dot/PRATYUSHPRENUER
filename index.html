@@ -157,6 +157,7 @@
 <div class="modal" id="enrollModal"><div class="modal-card"><button class="modal-close" onclick="closeModal('enrollModal')">×</button><span class="eyebrow">Package enquiry</span><h3 id="enrollTitle" style="margin:8px 0">Selected package</h3><p id="enrollPrice" style="color:var(--wine);font:800 24px Poppins"></p><p style="font-size:12px;color:var(--muted)">Submit an enquiry to discuss enrolment and final package terms.</p><button class="btn primary" style="width:100%" onclick="closeModal('enrollModal');document.querySelector('#contact').scrollIntoView({behavior:'smooth'});document.querySelector('[name=interest]').value='Course Information'">Continue to Enquiry →</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
+
 const mrText = {
 "A new-age learning ecosystem":"आधुनिक शिक्षण आणि कौशल्य विकास व्यासपीठ",
 "Learn Skills.":"कौशल्ये शिका.",
@@ -461,6 +462,12 @@ const mrText = {
 "Submit an enquiry to discuss enrolment and final package terms.":"प्रवेश आणि पॅकेजच्या अंतिम अटी जाणून घेण्यासाठी चौकशी पाठवा.",
 "Continue to Enquiry →":"चौकशीसाठी पुढे जा →"
 
+,"✦ Learn • Practice • Grow":"शिका • सराव करा • प्रगती करा",
+"✧ Your future starts here":"तुमच्या भविष्याची सुरुवात इथून",
+"● Demo UI":"● डेमो पूर्वदृश्य",
+"✉ Enquiry through website form":"✉ वेबसाइट फॉर्मद्वारे चौकशी",
+"◈ Promoted by Pratyush Retails Pvt. Ltd.":"◈ प्रस्तुतकर्ता: Pratyush Retails Pvt. Ltd."
+
 };
 const originals=new WeakMap();
 function applySiteLanguage(language){
@@ -479,6 +486,9 @@ function applySiteLanguage(language){
   const p=el.dataset.enPlaceholder;el.setAttribute("placeholder",language==="mr"?(attrMap[p]||p):p);
  });
  document.documentElement.lang=language==="mr"?"mr":"en";
+ document.title=language==="mr"?"प्रत्युष स्किलप्रेन्युअर | शिका. कौशल्य घडवा. प्रगती करा.":"Pratyush Skillpreneur | Learn. Build. Grow.";
+ const description=document.querySelector('meta[name="description"]');
+ if(description)description.content=language==="mr"?"Pratyush Skillpreneur: डिजिटल शिक्षण, कौशल्य विकास, करिअर आणि उद्योजकतेच्या संधी.":"Pratyush Skillpreneur | Digital education, skill development, career and entrepreneurship opportunities.";
  document.getElementById("langEn").setAttribute("aria-pressed",language==="en"?"true":"false");
  document.getElementById("langMr").setAttribute("aria-pressed",language==="mr"?"true":"false");
  try{localStorage.setItem("pratyush-language",language)}catch(e){}
@@ -516,6 +526,7 @@ if(contactForm)contactForm.addEventListener("submit",async e=>{
   showToast(msg.textContent);
  }finally{if(submit){submit.disabled=false;submit.textContent=document.documentElement.lang==="mr"?"चौकशी पाठवा →":"Submit Enquiry →"}}
 });
+
 
 </script>
 </body></html>
