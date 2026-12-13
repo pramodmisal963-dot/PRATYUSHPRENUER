@@ -78,13 +78,15 @@
 .site-header .nav a[aria-current="page"]{color:var(--wine,#6d1738);font-weight:800;position:relative}
 .site-header .nav a[aria-current="page"]:after{content:"";display:block;height:2px;background:linear-gradient(90deg,#6d1738,#d64b9b,#f2b94b);border-radius:4px;margin-top:4px}
 @media(max-width:900px){.site-header .nav a[aria-current="page"]:after{display:none}}
+
+.language-switch{display:inline-flex;gap:3px;padding:4px;border:1px solid #e7d7df;border-radius:999px;background:#fff}.language-switch button{border:0;background:transparent;color:#6b5963;border-radius:999px;padding:7px 10px;font:700 10px Poppins,sans-serif;cursor:pointer}.language-switch button[aria-pressed=true]{background:var(--wine);color:#fff}.language-switch button:focus-visible{outline:3px solid #e7b84c;outline-offset:2px}@media(max-width:820px){.language-switch{order:2}.nav-actions{gap:6px}}
 </style></head>
 <body>
 <div class="topbar"><div class="container"><span>✦ Learn Skills. Build Careers. Create Entrepreneurs.</span><span>Promoted by <b>PRATYUSH RETAILS PVT. LTD.</b></span></div></div>
 <header class="site-header"><div class="container nav-wrap">
 <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PRATYUSH<small>SKILLPRENEUR</small></span></a>
 <nav class="nav" id="mainNav"><a aria-current="page" href="index.html">Home</a><a href="about.html">About</a><a href="verticals.html">Verticals</a><a href="courses.html">Courses</a><a href="packages.html">Packages</a><a href="referral.html">Referral</a><a href="projects.html">Projects</a><a href="lms.html">LMS</a><a href="career.html">Career</a><a href="contact.html">Contact</a></nav>
-<div class="nav-actions"><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="packages.html#packages">Get Started ↗</a><button aria-label="Toggle menu" class="menu-toggle" id="menuToggle">☰</button></div>
+<div class="nav-actions"><div class="language-switch" role="group" aria-label="Choose language"><button type="button" id="langEn" aria-pressed="true">English</button><button type="button" id="langMr" aria-pressed="false">मराठी</button></div><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="packages.html#packages">Get Started ↗</a><button aria-label="Toggle menu" class="menu-toggle" id="menuToggle">☰</button></div>
 </div></header>
 <main><section class="hero" id="home"><div class="container hero-grid">
 <div><span class="eyebrow">A new-age learning ecosystem</span><h1>Learn Skills.<br/><span class="gradient-text">Build Your Future.</span></h1><p>Pratyush Skillpreneur is a digital education and career development platform designed to equip learners with practical, industry-relevant skills and pathways to real-world opportunities.</p>
@@ -121,4 +123,73 @@ document.getElementById('contactForm').addEventListener('submit',e=>{
  showToast('Enquiry form validated — backend connection required.');
  e.target.reset();
 });
+
+const bilingualText = {
+ en: {
+  nav:["Home","About","Verticals","Courses","Packages","Referral","Projects","LMS","Career","Contact"],
+  top:"✦ Learn Skills. Build Careers. Create Entrepreneurs.",
+  eyebrow:"A new-age learning ecosystem",
+  title:'Learn Skills.<br><span class="gradient-text">Build Your Future.</span>',
+  intro:"Pratyush Skillpreneur is a digital education and career development platform designed to equip learners with practical, industry-relevant skills and pathways to real-world opportunities.",
+  explore:"Explore Courses →",discover:"Discover Platform",
+  points:["Practical learning","Real-world projects","Career guidance"],
+  journey:"YOUR SKILL JOURNEY",visualTitle:"Turn your skills into opportunities.",
+  visualText:"Learn with purpose. Practice with projects. Build your portfolio.",
+  float1:"✦ Learn • Practice • Grow",float2:"✧ Your future starts here",
+  ecosystem:"ONE CONNECTED ECOSYSTEM",
+  trust:["Digital Learning","Career Development","Freelancing","Entrepreneurship","Real Projects"],
+  footer:"Learn Skills. Build Careers. Create Entrepreneurs.",
+  footerHead:["Explore","Opportunities","Support"],
+  footerLinks:["About Us","Our Verticals","Courses","Packages","Career Development","Project Marketplace","Referral Model","Learning Platform","Contact Us","Enquiry","FAQs","Back to top ↑"],
+  copyright:"© 2026 Pratyush Skillpreneur. All rights reserved.",
+  footerEnd:"Learn · Practice · Build · Grow"
+ },
+ mr: {
+  nav:["मुख्यपृष्ठ","आमच्याबद्दल","विभाग","कोर्सेस","पॅकेजेस","रेफरल","प्रोजेक्ट्स","लर्निंग पोर्टल","करिअर","संपर्क"],
+  top:"✦ कौशल्ये शिका. करिअर घडवा. उद्योजक बना.",
+  eyebrow:"आधुनिक शिक्षण आणि कौशल्य विकास व्यासपीठ",
+  title:'कौशल्ये शिका.<br><span class="gradient-text">तुमचे भविष्य घडवा.</span>',
+  intro:"Pratyush Skillpreneur हे डिजिटल शिक्षण आणि करिअर विकासाचे व्यासपीठ आहे. येथे तुम्हाला प्रत्यक्ष उपयोगी कौशल्ये शिकता येतील आणि नवीन संधींसाठी तयारी करता येईल.",
+  explore:"कोर्सेस पहा →",discover:"व्यासपीठ जाणून घ्या",
+  points:["प्रात्यक्षिक शिक्षण","प्रत्यक्ष प्रोजेक्ट्स","करिअर मार्गदर्शन"],
+  journey:"तुमचा कौशल्य विकास प्रवास",visualTitle:"तुमच्या कौशल्यांना संधींमध्ये बदला.",
+  visualText:"उद्देशाने शिका. प्रोजेक्ट्सवर सराव करा. स्वतःचे पोर्टफोलिओ तयार करा.",
+  float1:"✦ शिका • सराव करा • प्रगती करा",float2:"✧ तुमच्या भविष्याची सुरुवात इथून",
+  ecosystem:"एकाच व्यासपीठावर सर्व संधी",
+  trust:["डिजिटल शिक्षण","करिअर विकास","फ्रीलान्सिंग","उद्योजकता","प्रत्यक्ष प्रोजेक्ट्स"],
+  footer:"कौशल्ये शिका. करिअर घडवा. उद्योजक बना.",
+  footerHead:["अधिक माहिती","संधी","मदत"],
+  footerLinks:["आमच्याबद्दल","आमचे विभाग","कोर्सेस","पॅकेजेस","करिअर विकास","प्रोजेक्ट मार्केटप्लेस","रेफरल मॉडेल","लर्निंग प्लॅटफॉर्म","संपर्क करा","चौकशी","प्रश्नोत्तरे","वर जा ↑"],
+  copyright:"© 2026 Pratyush Skillpreneur. सर्व हक्क राखीव.",
+  footerEnd:"शिका · सराव करा · कौशल्य घडवा · प्रगती करा"
+ }
+};
+function applyLanguage(lang){
+ const t=bilingualText[lang]||bilingualText.en;
+ document.documentElement.lang=lang==="mr"?"mr":"en";
+ document.querySelectorAll("#mainNav a").forEach((e,i)=>{if(t.nav[i])e.textContent=t.nav[i]});
+ const set=(s,v)=>{const e=document.querySelector(s);if(e&&v!==undefined)e.innerHTML=v};
+ set(".topbar .container span:first-child",t.top);
+ set(".hero .eyebrow",t.eyebrow);set(".hero h1",t.title);
+ set(".hero-grid > div:first-child > p",t.intro);
+ set(".hero-actions .primary",t.explore);set(".hero-actions .outline",t.discover);
+ document.querySelectorAll(".hero-points span").forEach((e,i)=>{if(t.points[i])e.textContent=t.points[i]});
+ set(".hero-card-top span:first-child",t.journey);set(".hero-visual h3",t.visualTitle);set(".hero-visual p",t.visualText);
+ set(".float-tag.one",t.float1);set(".float-tag.two",t.float2);set(".trust-inner strong",t.ecosystem);
+ document.querySelectorAll(".trust-item").forEach((e,i)=>{const icon=e.querySelector("span");e.innerHTML=(icon?icon.outerHTML:"")+" "+(t.trust[i]||"")});
+ const firstFooter=document.querySelector(".footer-grid > div:first-child > p");
+ if(firstFooter)firstFooter.textContent=t.footer;
+ document.querySelectorAll(".footer-grid h4").forEach((e,i)=>{if(t.footerHead[i])e.textContent=t.footerHead[i]});
+ document.querySelectorAll(".footer-grid a").forEach((e,i)=>{if(t.footerLinks[i])e.textContent=t.footerLinks[i]});
+ const bottom=document.querySelectorAll(".footer-bottom span");
+ if(bottom[0])bottom[0].textContent=t.copyright;if(bottom[1])bottom[1].textContent=t.footerEnd;
+ document.getElementById("langEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
+ document.getElementById("langMr").setAttribute("aria-pressed",lang==="mr"?"true":"false");
+ try{localStorage.setItem("pratyush-language",lang)}catch(e){}
+}
+document.getElementById("langEn").addEventListener("click",()=>applyLanguage("en"));
+document.getElementById("langMr").addEventListener("click",()=>applyLanguage("mr"));
+let preferred="en";try{preferred=localStorage.getItem("pratyush-language")||"en"}catch(e){}
+applyLanguage(preferred);
+
 </script></body></html>
