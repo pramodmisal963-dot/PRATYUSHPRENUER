@@ -144,16 +144,9 @@
 <div class="faq"><button>How does the referral model work? <span>+</span></button><p>The proposal describes a two-level model with 60% direct referral, 10% second-level referral and 30% company share. Final terms and compliance rules must be confirmed before launch.</p></div>
 <div class="faq"><button>Does the platform guarantee jobs or income? <span>+</span></button><p>No guaranteed job, project, income or business result is stated here. Opportunities depend on learner skills, eligibility, availability and platform operations.</p></div>
 </div></div></section>
-<section class="section soft" id="roadmap"><div class="container"><div class="section-head"><span class="eyebrow">90-day implementation roadmap</span><h2>From planning to <span class="gradient-text">active execution.</span></h2><p>The implementation phases outlined in the proposal.</p></div><div class="roadmap"><div class="phase"><small>PHASE 01 · DAYS 1–30</small><h3>Setup &amp; Foundation</h3><ul><li>Platform and LMS setup</li><li>Course finalization</li><li>Core team and trainer onboarding</li><li>Branding and go-to-market assets</li></ul></div><div class="phase"><small>PHASE 02 · DAYS 31–60</small><h3>Launch &amp; Activation</h3><ul><li>Marketing campaigns (digital &amp; offline)</li><li>Student enrollment drive</li><li>Webinars and demo sessions</li><li>Referral network activation</li></ul></div><div class="phase"><small>PHASE 03 · DAYS 61–90</small><h3>Scale &amp; Optimization</h3><ul><li>Enrollment and revenue scale-up</li><li>System, support and operations optimization</li><li>Student engagement and success stories</li><li>Performance review and next phase plan</li></ul></div></div></div></section>
-<section class="section" id="targets"><div class="container"><div class="section-head"><span class="eyebrow">90-day performance targets</span><h2>Measure progress. <span class="gradient-text">Improve continuously.</span></h2><p>Targets reproduced from the platform proposal, not verified performance results.</p></div><div class="target-grid"><div class="target"><b>1,000+</b><small>Total enrolments</small></div><div class="target"><b>₹40L+</b><small>Gross revenue</small></div><div class="target"><b>25%+</b><small>Referral activation</small></div><div class="target"><b>70%+</b><small>Course completion rate</small></div><div class="target"><b>60%+</b><small>Student retention</small></div><div class="target"><b>80%+</b><small>Student satisfaction (NPS target)</small></div></div></div></section>
-<section class="section soft" id="faq"><div class="container"><div class="section-head"><span class="eyebrow">Frequently asked questions</span><h2>Questions? <span class="gradient-text">Start here.</span></h2></div><div class="faq-list">
-<div class="faq"><button>What is Pratyush Skillpreneur? <span>+</span></button><p>It is a proposed digital education and career development platform focused on practical skills, career opportunities, freelancing and entrepreneurship.</p></div>
-<div class="faq"><button>Who can join the platform? <span>+</span></button><p>The proposal identifies learners aged 18–30 as the target audience, including college students, graduates, young professionals and aspiring entrepreneurs.</p></div>
-<div class="faq"><button>What courses are available? <span>+</span></button><p>Course areas include digital marketing, creative and technology skills, career and freelancing, and entrepreneurship and business.</p></div>
-<div class="faq"><button>What is included in the packages? <span>+</span></button><p>The proposed packages are Starter (₹1,999), Professional (₹3,999) and Premium (₹5,999). Detailed inclusions are listed in the Packages section.</p></div>
-<div class="faq"><button>How does the referral model work? <span>+</span></button><p>The proposal describes a two-level model with 60% direct referral, 10% second-level referral and 30% company share. Final terms and compliance rules must be confirmed before launch.</p></div>
-<div class="faq"><button>Does the platform guarantee jobs or income? <span>+</span></button><p>No guaranteed job, project, income or business result is stated here. Opportunities depend on learner skills, eligibility, availability and platform operations.</p></div>
-</div></div></section>
+
+
+
 <section class="section" id="contact"><div class="container contact-grid"><div class="contact-panel"><span class="eyebrow" style="color:#f3bfd1">Connect with us</span><h2 style="font-size:32px;line-height:1.2">Build your next chapter with Pratyush Skillpreneur.</h2><p>Have questions about courses, packages, career development or the platform? Send an enquiry and our team can follow up.</p><div class="contact-line">✉ &nbsp; Enquiry through website form</div><div class="contact-line">◈ &nbsp; Promoted by Pratyush Retails Pvt. Ltd.</div><div class="contact-line">◎ &nbsp; India</div></div>
 <form class="contact-form" id="contactForm" action="https://formspree.io/f/xoewdwwk" method="POST"><h3 style="margin:0 0 18px;font-size:20px">Send an enquiry</h3>
 <input type="hidden" name="_subject" value="New Pratyush Skillpreneur Website Enquiry">
@@ -164,31 +157,6 @@
 <div class="modal" id="enrollModal"><div class="modal-card"><button class="modal-close" onclick="closeModal('enrollModal')">×</button><span class="eyebrow">Package enquiry</span><h3 id="enrollTitle" style="margin:8px 0">Selected package</h3><p id="enrollPrice" style="color:var(--wine);font:800 24px Poppins"></p><p style="font-size:12px;color:var(--muted)">Submit an enquiry to discuss enrolment and final package terms.</p><button class="btn primary" style="width:100%" onclick="closeModal('enrollModal');document.querySelector('#contact').scrollIntoView({behavior:'smooth'});document.querySelector('[name=interest]').value='Course Information'">Continue to Enquiry →</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
-const nav=document.getElementById('mainNav'),toggle=document.getElementById('menuToggle');
-toggle.addEventListener('click',()=>nav.classList.toggle('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
-document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
- const filter=btn.dataset.filter;
- document.querySelectorAll('.course-card').forEach(card=>card.style.display=(filter==='all'||card.dataset.category===filter)?'block':'none');
-}));
-document.querySelectorAll('.faq button').forEach(btn=>btn.addEventListener('click',()=>{
- const item=btn.parentElement;item.classList.toggle('open');btn.querySelector('span').textContent=item.classList.contains('open')?'−':'+';
-}));
-function openModal(id){document.getElementById(id).classList.add('show')}
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-function selectPackage(name,price){document.getElementById('enrollTitle').textContent=name;document.getElementById('enrollPrice').textContent=price;openModal('enrollModal')}
-function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500)}
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
-document.getElementById('contactForm').addEventListener('submit',e=>{
- e.preventDefault();const data=new FormData(e.target);
- if(!data.get('name')||!data.get('phone'))return;
- document.getElementById('formMsg').textContent='Thank you, '+data.get('name')+'. Your enquiry is validated in this demo. Connect a backend/CRM to store and receive submissions.';
- showToast('Enquiry form validated — backend connection required.');
- e.target.reset();
-});
-
-/* English / Marathi language support */
 const mrText = {
 "A new-age learning ecosystem":"आधुनिक शिक्षण आणि कौशल्य विकास व्यासपीठ",
 "Learn Skills.":"कौशल्ये शिका.",
@@ -484,32 +452,31 @@ const mrText = {
 "Thank you for your interest in Pratyush Skillpreneur. Submit your enquiry and our team will contact you shortly.":"Pratyush Skillpreneur मध्ये रस दाखवल्याबद्दल धन्यवाद. चौकशी पाठवा, आमची टीम लवकरच तुमच्याशी संपर्क साधेल.",
 "Home":"मुख्यपृष्ठ","About":"आमच्याबद्दल","Verticals":"विभाग","Courses":"कोर्सेस","Packages":"पॅकेजेस","Referral":"रेफरल","Projects":"प्रोजेक्ट्स","LMS":"लर्निंग पोर्टल","Career":"करिअर","Roadmap":"रोडमॅप","FAQ":"प्रश्नोत्तरे","Contact":"संपर्क",
 "Login":"लॉगिन","Get Started ↗":"सुरुवात करा ↗","About Us":"आमच्याबद्दल","Our Verticals":"आमचे विभाग","Opportunities":"संधी","Support":"मदत","Career Development":"करिअर विकास","Project Marketplace":"प्रोजेक्ट मार्केटप्लेस","Referral Model":"रेफरल मॉडेल","Learning Platform":"लर्निंग प्लॅटफॉर्म","Contact Us":"संपर्क करा","Enquiry":"चौकशी","FAQs":"प्रश्नोत्तरे","Back to top ↑":"वर जा ↑","Learn Skills. Build Careers. Create Entrepreneurs.":"कौशल्ये शिका. करिअर घडवा. उद्योजक बना.","Promoted by":"प्रस्तुतकर्ता","Learn · Practice · Build · Grow":"शिका · सराव करा · कौशल्य घडवा · प्रगती करा","© 2026 Pratyush Skillpreneur. All rights reserved.":"© 2026 Pratyush Skillpreneur. सर्व हक्क राखीव."
+,"Welcome back":"पुन्हा स्वागत आहे",
+"The learner login portal is a UI preview. Authentication must be connected to a secure backend.":"विद्यार्थी लॉगिन सध्या फक्त पूर्वदृश्य आहे. सुरक्षित लॉगिनसाठी बॅकएंड जोडणे आवश्यक आहे.",
+"Email or Mobile":"ईमेल किंवा मोबाईल","Enter registered email or mobile":"नोंदणीकृत ईमेल किंवा मोबाईल टाका",
+"Password":"पासवर्ड","Enter password":"पासवर्ड टाका","Continue":"पुढे जा",
+"Demo only — connect secure authentication to enable login.":"हे फक्त डेमो आहे. लॉगिन सुरू करण्यासाठी सुरक्षित ऑथेंटिकेशन जोडणे आवश्यक आहे.",
+"Package enquiry":"पॅकेजविषयी चौकशी","Selected package":"निवडलेले पॅकेज",
+"Submit an enquiry to discuss enrolment and final package terms.":"प्रवेश आणि पॅकेजच्या अंतिम अटी जाणून घेण्यासाठी चौकशी पाठवा.",
+"Continue to Enquiry →":"चौकशीसाठी पुढे जा →"
+
 };
-const originals = new WeakMap();
+const originals=new WeakMap();
 function applySiteLanguage(language){
- const root=document.body;
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
- let node;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
  while((node=walker.nextNode())){
-  if(!originals.has(node)) originals.set(node,node.nodeValue);
-  const original=originals.get(node);
-  const key=original.replace(/\s+/g," ").trim();
-  if(!key) continue;
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const original=originals.get(node),key=original.replace(/\s+/g," ").trim();
+  if(!key)continue;
   const translated=language==="mr"?(mrText[key]||original.trim()):original.trim();
-  const leading=(original.match(/^\s*/)||[""])[0];
-  const trailing=(original.match(/\s*$/)||[""])[0];
+  const leading=(original.match(/^\s*/)||[""])[0],trailing=(original.match(/\s*$/)||[""])[0];
   node.nodeValue=leading+translated+trailing;
  }
- const attrMap={
-  "Enter your name":"तुमचे नाव लिहा",
-  "Enter mobile number":"मोबाईल नंबर लिहा",
-  "you@example.com":"you@example.com",
-  "Tell us what you would like to know...":"तुम्हाला कोणती माहिती हवी आहे ते लिहा..."
- };
+ const attrMap={"Enter your name":"तुमचे नाव लिहा","Enter mobile number":"मोबाईल नंबर लिहा","Tell us what you would like to know...":"तुम्हाला कोणती माहिती हवी आहे ते लिहा..."};
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
   if(!el.dataset.enPlaceholder)el.dataset.enPlaceholder=el.getAttribute("placeholder");
-  const p=el.dataset.enPlaceholder;
-  el.setAttribute("placeholder",language==="mr"?(attrMap[p]||p):p);
+  const p=el.dataset.enPlaceholder;el.setAttribute("placeholder",language==="mr"?(attrMap[p]||p):p);
  });
  document.documentElement.lang=language==="mr"?"mr":"en";
  document.getElementById("langEn").setAttribute("aria-pressed",language==="en"?"true":"false");
@@ -518,50 +485,37 @@ function applySiteLanguage(language){
 }
 document.getElementById("langEn").addEventListener("click",()=>applySiteLanguage("en"));
 document.getElementById("langMr").addEventListener("click",()=>applySiteLanguage("mr"));
-let selectedLanguage="en";
-try{selectedLanguage=localStorage.getItem("pratyush-language")||"en"}catch(e){}
+let selectedLanguage="en";try{selectedLanguage=localStorage.getItem("pratyush-language")||"en"}catch(e){}
 applySiteLanguage(selectedLanguage);
-
-/* Mobile menu and page interactions */
-const mainNav=document.getElementById("mainNav");
-const menuButton=document.getElementById("menuToggle");
+const mainNav=document.getElementById("mainNav"),menuButton=document.getElementById("menuToggle");
 if(menuButton&&mainNav)menuButton.addEventListener("click",()=>mainNav.classList.toggle("open"));
 if(mainNav)mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>mainNav.classList.remove("open")));
 document.querySelectorAll(".filter-btn").forEach(btn=>btn.addEventListener("click",()=>{
- document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- const filter=btn.dataset.filter;
- document.querySelectorAll(".course-card").forEach(card=>card.style.display=(filter==="all"||card.dataset.category===filter)?"block":"none");
+ document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ const filter=btn.dataset.filter;document.querySelectorAll(".course-card").forEach(card=>card.style.display=(filter==="all"||card.dataset.category===filter)?"block":"none");
 }));
 document.querySelectorAll(".faq button").forEach(btn=>btn.addEventListener("click",()=>{
- const item=btn.parentElement;item.classList.toggle("open");
- const symbol=btn.querySelector("span");if(symbol)symbol.textContent=item.classList.contains("open")?"−":"+";
+ const item=btn.parentElement;item.classList.toggle("open");const symbol=btn.querySelector("span");if(symbol)symbol.textContent=item.classList.contains("open")?"−":"+";
 }));
 function openModal(id){document.getElementById(id).classList.add("show")}
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function selectPackage(name,price){document.getElementById("enrollTitle").textContent=name;document.getElementById("enrollPrice").textContent=price;openModal("enrollModal")}
 function showToast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3500)}
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
-
-/* Formspree enquiry submission */
 const contactForm=document.getElementById("contactForm");
-if(contactForm){
- contactForm.addEventListener("submit",async e=>{
-  e.preventDefault();
-  const submit=contactForm.querySelector('button[type="submit"]');
-  const msg=document.getElementById("formMsg");
-  if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent="Sending..."}
-  try{
-   const response=await fetch(contactForm.action,{method:"POST",body:new FormData(contactForm),headers:{Accept:"application/json"}});
-   if(!response.ok)throw new Error("Submission failed");
-   msg.textContent=document.documentElement.lang==="mr"?"धन्यवाद! तुमची चौकशी यशस्वीपणे पाठवली आहे. आमची टीम लवकरच संपर्क साधेल.":"Thank you! Your enquiry has been sent successfully. Our team will contact you shortly.";
-   contactForm.reset();showToast(msg.textContent);
-  }catch(err){
-   msg.textContent=document.documentElement.lang==="mr"?"चौकशी पाठवताना अडचण आली. कृपया पुन्हा प्रयत्न करा.":"We could not send your enquiry. Please try again.";
-   showToast(msg.textContent);
-  }finally{if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText||"Submit Enquiry →"}}
- });
-}
+if(contactForm)contactForm.addEventListener("submit",async e=>{
+ e.preventDefault();const submit=contactForm.querySelector('button[type="submit"]'),msg=document.getElementById("formMsg");
+ if(submit){submit.disabled=true;submit.textContent=document.documentElement.lang==="mr"?"पाठवत आहे...":"Sending..."}
+ try{
+  const response=await fetch(contactForm.action,{method:"POST",body:new FormData(contactForm),headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Form submission failed");
+  msg.textContent=document.documentElement.lang==="mr"?"धन्यवाद! तुमची चौकशी पाठवली आहे. आमची टीम लवकरच संपर्क साधेल.":"Thank you! Your enquiry has been sent. Our team will contact you shortly.";
+  contactForm.reset();showToast(msg.textContent);
+ }catch(error){
+  msg.textContent=document.documentElement.lang==="mr"?"चौकशी पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा.":"We could not send your enquiry. Please try again.";
+  showToast(msg.textContent);
+ }finally{if(submit){submit.disabled=false;submit.textContent=document.documentElement.lang==="mr"?"चौकशी पाठवा →":"Submit Enquiry →"}}
+});
 
 </script>
 </body></html>
