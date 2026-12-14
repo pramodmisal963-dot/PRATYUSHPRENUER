@@ -397,7 +397,7 @@
   </div>
  </div>
 </div>
-</section><div class="auth-message" id="authMessage" role="status" aria-live="polite"></div><p class="auth-footnote">Your password is securely managed by Supabase Authentication. Never share it with anyone.</p></div></div>
+</section><div class="auth-message" id="authMessage" role="status" aria-live="polite"></div><button type="button" id="resendSignupEmail" class="auth-link" hidden onclick="resendSignupConfirmation()">Resend confirmation email</button><p class="auth-footnote">Your password is securely managed by Supabase Authentication. Never share it with anyone.</p></div></div>
 <div class="modal" id="enrollModal"><div class="modal-card"><button class="modal-close" onclick="closeModal('enrollModal')">×</button><span class="eyebrow">Package enquiry</span><h3 id="enrollTitle" style="margin:8px 0">Selected package</h3><p id="enrollPrice" style="color:var(--wine);font:800 24px Poppins"></p><p style="font-size:12px;color:var(--muted)">Submit an enquiry to discuss enrolment and final package terms.</p><button class="btn primary" style="width:100%" onclick="closeModal('enrollModal');document.querySelector('#contact').scrollIntoView({behavior:'smooth'});document.querySelector('[name=interest]').value='Course Information'">Continue to Enquiry →</button></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -809,7 +809,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wjcHLiBO2RDazBKHr57NzQ_zv59swyu
 let supabaseClient = null;
 let currentStudent = null;
 const authRedirectUrl = window.location.origin + window.location.pathname;
-function authMessage(message,isError=false){const el=document.getElementById("authMessage");if(el){el.textContent=message;el.classList.toggle("error",isError)}}
+function authMessage(message,isError=false){const el=document.getElementById("authMessage");if(el){el.textContent=message;el.classList.toggle("error",isError)}const resend=document.getElementById("resendSignupEmail");if(resend)resend.hidden=!String(message).toLowerCase().includes("email not confirmed")}
 function setAuthBusy(form,busy,label){const btn=form?.querySelector('button[type="submit"]');if(btn){if(busy){btn.dataset.originalText=btn.textContent;btn.disabled=true;btn.textContent=label}else{btn.disabled=false;btn.textContent=btn.dataset.originalText||btn.textContent}}}
 function switchAuthView(view){
  const login=view==="login";
@@ -927,8 +927,9 @@ document.getElementById("studentLoginForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabaseClient){authMessage("Authentication is not initialized. Refresh the page.",true);return;}
  const form=e.currentTarget,data=new FormData(form);setAuthBusy(form,true,"Signing in…");authMessage("Signing in…");
  try{const {data:result,error}=await supabaseClient.auth.signInWithPassword({email:String(data.get("email")).trim(),password:String(data.get("password"))});if(error)throw error;const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",result.user.id).maybeSingle();showStudentPanel(result.user,profile);authMessage("Login successful.");}
- catch(error){authMessage(error.message||"Login failed. Check your email and password.",true)}finally{setAuthBusy(form,false)}
+ catch(error){authMessage(error.code==="email_not_confirmed"?"Your email is not verified yet. Resend the confirmation email, then open the link in your inbox.":(error.message||"Login failed. Check your email and password."),true)}finally{setAuthBusy(form,false)}
 });
+async function resendSignupConfirmation(){if(!supabaseClient){authMessage("Authentication is not initialized.",true);return;}const email=document.getElementById("loginEmail").value.trim();if(!email){authMessage("Enter your registered email address first, then resend the confirmation email.",true);return;}try{const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:authRedirectUrl}});if(error)throw error;authMessage("A fresh confirmation email has been sent. Check your inbox and spam folder.");}catch(error){authMessage(error.message||"Could not resend confirmation email. Please try again later.",true)}}
 async function sendPasswordReset(){
  if(!supabaseClient){authMessage("Authentication is not initialized.",true);return;}
  const email=document.getElementById("loginEmail").value.trim();if(!email){authMessage("Enter your registered email address first.",true);return;}
