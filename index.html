@@ -660,6 +660,27 @@ const mrText = {
 "◈ Promoted by Pratyush Retails Pvt. Ltd.":"◈ प्रस्तुतकर्ता: Pratyush Retails Pvt. Ltd."
 
 };
+
+Object.assign(mrText,{
+ "PRATYUSH SKILLPRENEUR · STUDENT PORTAL":"प्रत्युष स्किलप्रेन्युअर · विद्यार्थी पोर्टल",
+ "Student Account":"विद्यार्थी खाते","Create your learner account or sign in to continue.":"तुमचे विद्यार्थी खाते तयार करा किंवा लॉगिन करा.",
+ "Login":"लॉगिन","Create Account":"खाते तयार करा","Email Address *":"ईमेल पत्ता *",
+ "Password *":"पासवर्ड *","Enter your password":"तुमचा पासवर्ड टाका",
+ "Login to Student Portal":"विद्यार्थी पोर्टलमध्ये लॉगिन करा","Forgot password?":"पासवर्ड विसरलात?",
+ "Welcome Back":"पुन्हा स्वागत आहे","Create Your Student Account":"तुमचे विद्यार्थी खाते तयार करा",
+ "Full Name *":"पूर्ण नाव *","Your full name":"तुमचे पूर्ण नाव","Mobile Number *":"मोबाईल नंबर *",
+ "10-digit mobile number":"१० अंकी मोबाईल नंबर","Date of Birth":"जन्मतारीख","Education":"शिक्षण",
+ "Select education":"शिक्षण निवडा","State":"राज्य","City":"शहर","Interested Course":"आवडीचा कोर्स",
+ "Select a course":"कोर्स निवडा","Referral Code (Optional)":"रेफरल कोड (पर्यायी)",
+ "Enter referral code if you have one":"रेफरल कोड असल्यास टाका","Create Password *":"पासवर्ड तयार करा *",
+ "Minimum 8 characters":"किमान ८ अक्षरे","Confirm Password *":"पासवर्डची पुष्टी करा *",
+ "Re-enter password":"पासवर्ड पुन्हा टाका",
+ "I confirm that the details provided are correct and agree to the platform's terms and privacy policy.":"मी दिलेली माहिती योग्य असल्याची पुष्टी करतो/करते आणि प्लॅटफॉर्मच्या अटी व गोपनीयता धोरणास सहमती देतो/देते.",
+ "Create Student Account":"विद्यार्थी खाते तयार करा","Your password is securely managed by Supabase Authentication. Never share it with anyone.":"तुमचा पासवर्ड Supabase Authentication द्वारे सुरक्षित ठेवला जातो. तो कोणासोबतही शेअर करू नका.",
+ "Student Dashboard":"विद्यार्थी डॅशबोर्ड","Your account is active. Welcome to Pratyush Skillpreneur.":"तुमचे खाते सक्रिय आहे. Pratyush Skillpreneur मध्ये स्वागत आहे.",
+ "Your account is created. Please verify your email to activate access.":"तुमचे खाते तयार झाले आहे. प्रवेश सक्रिय करण्यासाठी ईमेलची पुष्टी करा.",
+ "Logout":"लॉगआउट","Mobile":"मोबाईल","Not added":"माहिती दिलेली नाही"
+});
 const originals=new WeakMap();
 function applySiteLanguage(language){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
@@ -671,7 +692,7 @@ function applySiteLanguage(language){
   const leading=(original.match(/^\s*/)||[""])[0],trailing=(original.match(/\s*$/)||[""])[0];
   node.nodeValue=leading+translated+trailing;
  }
- const attrMap={"Enter your name":"तुमचे नाव लिहा","Enter mobile number":"मोबाईल नंबर लिहा","Tell us what you would like to know...":"तुम्हाला कोणती माहिती हवी आहे ते लिहा..."};
+ const attrMap={"Enter your name":"तुमचे नाव लिहा","Enter mobile number":"मोबाईल नंबर लिहा","Tell us what you would like to know...":"तुम्हाला कोणती माहिती हवी आहे ते लिहा...","you@example.com":"तुमचा ईमेल","Enter your password":"तुमचा पासवर्ड टाका","Your full name":"तुमचे पूर्ण नाव","10-digit mobile number":"१० अंकी मोबाईल नंबर","State":"राज्य","City":"शहर","Minimum 8 characters":"किमान ८ अक्षरे","Re-enter password":"पासवर्ड पुन्हा टाका","Enter referral code if you have one":"रेफरल कोड असल्यास टाका"};
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
   if(!el.dataset.enPlaceholder)el.dataset.enPlaceholder=el.getAttribute("placeholder");
   const p=el.dataset.enPlaceholder;el.setAttribute("placeholder",language==="mr"?(attrMap[p]||p):p);
@@ -804,7 +825,7 @@ async function sendPasswordReset(){
 }
 async function studentLogout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)authMessage(error.message,true);else{document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");authMessage("You have been logged out.");}}
 const openLoginButton=document.querySelector('.nav-actions button[onclick*="loginModal"]');
-if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;loadStudentSession();});
+if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");loadStudentSession();});
 const supabaseScript=document.createElement("script");supabaseScript.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";supabaseScript.onload=initStudentAuth;supabaseScript.onerror=()=>authMessage("Could not load Supabase. Check your internet connection.",true);document.head.appendChild(supabaseScript);
 
 </script>
