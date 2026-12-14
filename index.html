@@ -790,7 +790,7 @@ function showStudentPanel(user,profile){
  document.getElementById("accountName").textContent=profile?.full_name||user.user_metadata?.full_name||"Student";
  document.getElementById("accountEmail").textContent=user.email||"";
  document.getElementById("authStatus").textContent=user.email_confirmed_at?"Your account is active. Welcome to Pratyush Skillpreneur.":"Your account is created. Please verify your email to activate access.";
- const fields=[["Mobile",profile?.mobile||user.user_metadata?.mobile],["Education",profile?.education||user.user_metadata?.education],["City",profile?.city||user.user_metadata?.city],["Interested Course",profile?.interested_course||user.user_metadata?.interested_course]];
+ const fields=[["Student ID",profile?.id||user.id],["Email",profile?.email||user.email],["Referral ID",profile?.referral_id||"Will be generated after database migration"],["Mobile",profile?.mobile||user.user_metadata?.mobile],["Education",profile?.education||user.user_metadata?.education],["City",profile?.city||user.user_metadata?.city],["Interested Course",profile?.interested_course||user.user_metadata?.interested_course]];
  document.getElementById("accountDetails").innerHTML=fields.map(([k,v])=>"<div><b>"+escapeAuthText(k)+"</b>"+escapeAuthText(v||"Not added")+"</div>").join("");
 }
 async function loadStudentSession(){
