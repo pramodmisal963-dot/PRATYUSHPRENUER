@@ -760,21 +760,32 @@ function authMessage(message,isError=false){const el=document.getElementById("au
 function setAuthBusy(form,busy,label){const btn=form?.querySelector('button[type="submit"]');if(btn){if(busy){btn.dataset.originalText=btn.textContent;btn.disabled=true;btn.textContent=label}else{btn.disabled=false;btn.textContent=btn.dataset.originalText||btn.textContent}}}
 function switchAuthView(view){
  const login=view==="login";
- document.getElementById("studentLoginForm").hidden=!login;
- document.getElementById("studentRegisterForm").hidden=login;
- document.getElementById("studentAccountPanel").hidden=true;
+ const loginForm=document.getElementById("studentLoginForm");
+ const registerForm=document.getElementById("studentRegisterForm");
+ const accountPanel=document.getElementById("studentAccountPanel");
+ // Set both the hidden attribute and inline display so other site CSS cannot expose the inactive form.
+ loginForm.hidden=!login;
+ loginForm.style.display=login?"grid":"none";
+ registerForm.hidden=login;
+ registerForm.style.display=login?"none":"grid";
+ accountPanel.hidden=true;
+ accountPanel.style.display="none";
  document.getElementById("showLoginTab").classList.toggle("active",login);
  document.getElementById("showRegisterTab").classList.toggle("active",!login);
  document.getElementById("authTitle").textContent=login?"Welcome Back":"Create Your Student Account";
+ document.querySelector(".auth-intro").textContent=login?"Sign in to your student account to continue.":"Register as a learner to get started. Already registered? Switch to Login.";
  authMessage("");
 }
 function escapeAuthText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showStudentPanel(user,profile){
  currentStudent=user;
  document.getElementById("studentLoginForm").hidden=true;
+ document.getElementById("studentLoginForm").style.display="none";
  document.getElementById("studentRegisterForm").hidden=true;
+ document.getElementById("studentRegisterForm").style.display="none";
  document.querySelector(".auth-tabs").hidden=true;
  document.getElementById("studentAccountPanel").hidden=false;
+ document.getElementById("studentAccountPanel").style.display="block";
  document.getElementById("authTitle").textContent="Student Dashboard";
  document.getElementById("accountName").textContent=profile?.full_name||user.user_metadata?.full_name||"Student";
  document.getElementById("accountEmail").textContent=user.email||"";
