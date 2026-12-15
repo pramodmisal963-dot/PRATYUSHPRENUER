@@ -992,7 +992,7 @@ async function sendPasswordReset(){
 }
 async function studentLogout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error)authMessage(error.message,true);else{const card=document.querySelector("#loginModal .auth-card");if(card)card.classList.remove("dashboard-mode");document.getElementById("studentAccountPanel").hidden=true;document.getElementById("studentAccountPanel").style.display="none";document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");authMessage("You have been logged out.");}}
 const openLoginButton=document.querySelector('.nav-actions button[onclick*="loginModal"]');
-if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;switchAuthView("register");loadStudentSession();});
+if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");loadStudentSession();});
 const supabaseScript=document.createElement("script");supabaseScript.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";supabaseScript.onload=initStudentAuth;supabaseScript.onerror=()=>authMessage("Could not load Supabase. Check your internet connection.",true);document.head.appendChild(supabaseScript);
 
 </script>
