@@ -951,7 +951,12 @@ async function sendStudentPasswordReset(){
 async function loadStudentSession(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(session?.user){updateStudentNav(true);}
+ if(session?.user){
+  updateStudentNav(true);
+  const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",session.user.id).maybeSingle();
+  showStudentPanel(session.user,profile);
+  openModal("loginModal");
+ }
 }
 async function initStudentAuth(){
  if(!window.supabase?.createClient){authMessage("Authentication library could not load. Please refresh and try again.",true);return;}
