@@ -274,7 +274,7 @@
 </div>
 </div>
 </nav>
-<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button class="btn outline small" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
+<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><a class="btn outline small" id="myProfileNav" href="profile.html" hidden>My Profile</a><button class="btn outline small" id="loginNavBtn" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-grid">
@@ -846,6 +846,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wjcHLiBO2RDazBKHr57NzQ_zv59swyu
 let supabaseClient = null;
 let currentStudent = null;
 const authRedirectUrl = window.location.origin + window.location.pathname;
+const studentProfileUrl = new URL("profile.html",window.location.href).href;
+function updateStudentNav(isLoggedIn){const p=document.getElementById("myProfileNav"),l=document.getElementById("loginNavBtn");if(p)p.hidden=!isLoggedIn;if(l)l.hidden=isLoggedIn;}
 function authMessage(message,isError=false){const el=document.getElementById("authMessage");if(el){el.textContent=message;el.classList.toggle("error",isError)}const resend=document.getElementById("resendSignupEmail");if(resend)resend.hidden=!String(message).toLowerCase().includes("email not confirmed")}
 function setAuthBusy(form,busy,label){const btn=form?.querySelector('button[type="submit"]');if(btn){if(busy){btn.dataset.originalText=btn.textContent;btn.disabled=true;btn.textContent=label}else{btn.disabled=false;btn.textContent=btn.dataset.originalText||btn.textContent}}}
 function switchAuthView(view){
@@ -949,14 +951,14 @@ async function sendStudentPasswordReset(){
 async function loadStudentSession(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
- if(session?.user){const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",session.user.id).maybeSingle();showStudentPanel(session.user,profile);}
+ if(session?.user){updateStudentNav(true);}
 }
 async function initStudentAuth(){
  if(!window.supabase?.createClient){authMessage("Authentication library could not load. Please refresh and try again.",true);return;}
  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  supabaseClient.auth.onAuthStateChange(async(event,session)=>{
-  if(event==="SIGNED_IN"&&session?.user){setTimeout(async()=>{const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",session.user.id).maybeSingle();showStudentPanel(session.user,profile);},0);}
-  if(event==="SIGNED_OUT"){currentStudent=null;document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");}
+  if(event==="SIGNED_IN"&&session?.user){updateStudentNav(true);}
+  if(event==="SIGNED_OUT"){currentStudent=null;updateStudentNav(false);document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");}
  });
  await loadStudentSession();
 }
@@ -970,7 +972,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit",async e
  try{
   const {data:result,error}=await supabaseClient.auth.signUp({email:String(data.get("email")).trim(),password,options:{data:metadata,emailRedirectTo:authRedirectUrl}});
   if(error)throw error;
-  if(result.session){const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",result.user.id).maybeSingle();showStudentPanel(result.user,profile);authMessage("Your account has been created successfully.");}
+  if(result.session){window.location.assign(studentProfileUrl);}
   else{form.reset();switchAuthView("login");authMessage("Registration successful! Check your email and click the verification link before logging in.");}
  }catch(error){authMessage(error.message||"Registration failed. Please try again.",true)}
  finally{setAuthBusy(form,false)}
@@ -978,7 +980,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit",async e
 document.getElementById("studentLoginForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabaseClient){authMessage("Authentication is not initialized. Refresh the page.",true);return;}
  const form=e.currentTarget,data=new FormData(form);setAuthBusy(form,true,"Signing in…");authMessage("Signing in…");
- try{const {data:result,error}=await supabaseClient.auth.signInWithPassword({email:String(data.get("email")).trim(),password:String(data.get("password"))});if(error)throw error;const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",result.user.id).maybeSingle();showStudentPanel(result.user,profile);authMessage("Login successful.");}
+ try{const {data:result,error}=await supabaseClient.auth.signInWithPassword({email:String(data.get("email")).trim(),password:String(data.get("password"))});if(error)throw error;window.location.assign(studentProfileUrl);}
  catch(error){authMessage(error.code==="email_not_confirmed"?"Your email is not verified yet. Resend the confirmation email, then open the link in your inbox.":(error.message||"Login failed. Check your email and password."),true)}finally{setAuthBusy(form,false)}
 });
 async function resendSignupConfirmation(){if(!supabaseClient){authMessage("Authentication is not initialized.",true);return;}const email=document.getElementById("loginEmail").value.trim();if(!email){authMessage("Enter your registered email address first, then resend the confirmation email.",true);return;}try{const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:authRedirectUrl}});if(error)throw error;authMessage("A fresh confirmation email has been sent. Check your inbox and spam folder.");}catch(error){authMessage(error.message||"Could not resend confirmation email. Please try again later.",true)}}
