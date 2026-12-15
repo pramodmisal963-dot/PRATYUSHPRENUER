@@ -274,7 +274,7 @@
 </div>
 </div>
 </nav>
-<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><a class="btn outline small" id="myProfileNav" href="profile.html" hidden>My Profile</a><button class="btn outline small" id="loginNavBtn" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
+<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button class="btn outline small" id="loginNavBtn" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-grid">
@@ -847,7 +847,7 @@ let supabaseClient = null;
 let currentStudent = null;
 const authRedirectUrl = window.location.origin + window.location.pathname;
 const studentProfileUrl = new URL("profile.html",window.location.href).href;
-function updateStudentNav(isLoggedIn){const p=document.getElementById("myProfileNav"),l=document.getElementById("loginNavBtn");if(p)p.hidden=!isLoggedIn;if(l)l.hidden=isLoggedIn;}
+function updateStudentNav(isLoggedIn){const l=document.getElementById("loginNavBtn");if(l)l.hidden=!!isLoggedIn;}
 function authMessage(message,isError=false){const el=document.getElementById("authMessage");if(el){el.textContent=message;el.classList.toggle("error",isError)}const resend=document.getElementById("resendSignupEmail");if(resend)resend.hidden=!String(message).toLowerCase().includes("email not confirmed")}
 function setAuthBusy(form,busy,label){const btn=form?.querySelector('button[type="submit"]');if(btn){if(busy){btn.dataset.originalText=btn.textContent;btn.disabled=true;btn.textContent=label}else{btn.disabled=false;btn.textContent=btn.dataset.originalText||btn.textContent}}}
 function switchAuthView(view){
