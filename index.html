@@ -977,7 +977,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit",async e
  try{
   const {data:result,error}=await supabaseClient.auth.signUp({email:String(data.get("email")).trim(),password,options:{data:metadata,emailRedirectTo:authRedirectUrl}});
   if(error)throw error;
-  if(result.session){window.location.assign(studentProfileUrl);}
+  if(result.session){const {data:profile}=await supabaseClient.from("student_profiles").select("*").eq("id",result.user.id).maybeSingle();showStudentPanel(result.user,profile);updateStudentNav(true);}
   else{form.reset();switchAuthView("login");authMessage("Registration successful! Check your email and click the verification link before logging in.");}
  }catch(error){authMessage(error.message||"Registration failed. Please try again.",true)}
  finally{setAuthBusy(form,false)}
