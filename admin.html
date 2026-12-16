@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pratyush Skillpreneur | Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('loginMsg').textContent='Supabase library load zali nahi. Page refresh kara / internet check kara.'"></script>
 <style>
 :root{--wine:#741b40;--wine2:#8d315a;--ink:#251b22;--muted:#756b72;--line:#eadfe5;--bg:#f8f5f7;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}.wrap{max-width:1180px;margin:auto;padding:28px 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.brand{font:700 20px Poppins;color:var(--wine)}.sub{color:var(--muted);font-size:13px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #3514260a}.login{max-width:430px;margin:8vh auto}.h{font:700 24px Poppins;margin:0 0 6px}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:13px;font-weight:600}.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit}.btn{border:0;border-radius:10px;background:var(--wine);color:#fff;padding:12px 17px;font:600 14px inherit;cursor:pointer}.btn:disabled{opacity:.5}.btn.ghost{background:#f4eaf0;color:var(--wine)}.msg{font-size:13px;color:var(--wine);margin-top:12px}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat strong{display:block;font:700 26px Poppins;color:var(--wine)}.stat span{font-size:12px;color:var(--muted)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600;background:#fcfafb}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#fff2db;color:#8b5a00;font-size:11px;font-weight:700}.actions{display:flex;gap:7px}.actions .btn{padding:8px 11px;font-size:12px}.empty{padding:35px;text-align:center;color:var(--muted)}@media(max-width:650px){.wrap{padding:18px 12px}.stats{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
 </style></head><body><main class="wrap">
@@ -29,13 +29,30 @@ async function load(){
  message("");
 }
 async function verifyAdmin(){
- const {data:{user}}=await db.auth.getUser();
- if(!user){$("loginCard").classList.remove("hidden");$("panel").classList.add("hidden");$("logout").classList.add("hidden");return}
- const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
- if(error||!data){await db.auth.signOut();$("loginMsg").textContent="This account is not authorized as an admin. Run the supplied admin setup SQL first.";return}
- $("loginCard").classList.add("hidden");$("panel").classList.remove("hidden");$("logout").classList.remove("hidden");await load();
+ try {
+  const {data,error:getErr}=await db.auth.getUser();
+  if(getErr) throw getErr;
+  const user=data?.user;
+  if(!user){$("loginCard").classList.remove("hidden");$("panel").classList.add("hidden");$("logout").classList.add("hidden");return false}
+  const {data:admin,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+  if(error) throw new Error("Admin authorization check failed: "+error.message);
+  if(!admin){await db.auth.signOut();$("loginMsg").textContent="Login successful, but this email is not registered in admin_users. Run the admin SQL insert query.";return false}
+  $("loginCard").classList.add("hidden");$("panel").classList.remove("hidden");$("logout").classList.remove("hidden");await load();return true;
+ } catch(err){$("loginCard").classList.remove("hidden");$("panel").classList.add("hidden");$("loginMsg").textContent="Admin check error: "+(err?.message||String(err));return false}
 }
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMsg").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMsg").textContent=error.message;return}await verifyAdmin()});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("loginForm").querySelector("button[type=submit]");
+ $("loginMsg").textContent="Signing in…";btn.disabled=true;btn.textContent="Please wait…";
+ try {
+  if(!window.supabase?.createClient) throw new Error("Supabase JS library load zali nahi. Internet connection check karun page refresh kara.");
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error) throw error;
+  $("loginMsg").textContent="Login successful. Admin access verify hot aahe…";
+  await verifyAdmin();
+ } catch(err){$("loginMsg").textContent="Login failed: "+(err?.message||String(err));}
+ finally {btn.disabled=false;btn.textContent="Secure Login";}
+});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 $("refresh").addEventListener("click",load);
 $("rows").addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,approve=b.dataset.action==="approve";let note=prompt(approve?"Optional approval note:":"Reason for rejection:");if(note===null)return;if(!approve&&!note.trim()){alert("Please enter a rejection reason.");return}b.disabled=true;const {error}=await db.rpc("admin_review_student",{p_user_id:id,p_approve:approve,p_note:note.trim()});if(error){message(error.message);b.disabled=false;return}message(approve?"Student approved. Student ID generated.":"Application rejected.");await load()});
