@@ -11,9 +11,9 @@
 <div class="stats"><div class="card stat"><strong id="pendingCount">0</strong><span>Pending Payments</span></div><div class="card stat"><strong id="approvedCount">0</strong><span>Approved Students</span></div><div class="card stat"><strong id="rejectedCount">0</strong><span>Rejected Applications</span></div></div>
 <div class="card tablewrap"><table><thead><tr><th>Student</th><th>Contact</th><th>Package</th><th>Amount</th><th>UTR / Reference</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Loading records…</td></tr></tbody></table><div id="panelMsg" class="msg"></div></div></section>
 </main><script>
-const URL="https://ukhmeebfwfultuwoxjfs.supabase.co";
+const SUPABASE_URL="https://ukhmeebfwfultuwoxjfs.supabase.co";
 const KEY="sb_publishable_wjcHLiBO2RDazBKHr57NzQ_zv59swyu";
-const db=window.supabase?.createClient ? window.supabase.createClient(URL,KEY) : null;
+const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,KEY) : null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(t){$("panelMsg").textContent=t}
