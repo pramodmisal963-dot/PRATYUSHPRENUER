@@ -40,7 +40,7 @@
 <script>
 const SUPABASE_URL="https://ukhmeebfwfultuwoxjfs.supabase.co",SUPABASE_KEY="sb_publishable_wjcHLiBO2RDazBKHr57NzQ_zv59swyu";
 const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const $=id=>document.getElementById(id);let students=[],settings={offers:[],social:{},website:{}};
+const $=id=>id.startsWith("[")?document.querySelector(id):document.getElementById(id);let students=[],settings={offers:[],social:{},website:{}};
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString():"Never";
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
