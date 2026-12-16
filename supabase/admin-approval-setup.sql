@@ -105,3 +105,27 @@ for update to authenticated
 using (id=auth.uid())
 with check (id=auth.uid());
 
+
+-- Prevent students from changing approval, payment verification, or issued-ID fields directly.
+create or replace function public.protect_student_approval_fields()
+returns trigger language plpgsql security definer set search_path=public,auth as $$
+begin
+  if auth.uid() = old.id
+     and not exists(select 1 from public.admin_users where user_id=auth.uid())
+     and (
+       new.account_status is distinct from old.account_status or
+       new.payment_status is distinct from old.payment_status or
+       new.student_id is distinct from old.student_id or
+       new.approved_at is distinct from old.approved_at or
+       new.admin_note is distinct from old.admin_note or
+       new.referral_id is distinct from old.referral_id
+     ) then
+    raise exception 'Approval and student ID fields can only be changed by an administrator';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_student_approval_fields on public.student_profiles;
+create trigger protect_student_approval_fields
+before update on public.student_profiles
+for each row execute function public.protect_student_approval_fields();
