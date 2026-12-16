@@ -13,7 +13,7 @@
 </main><script>
 const URL="https://ukhmeebfwfultuwoxjfs.supabase.co";
 const KEY="sb_publishable_wjcHLiBO2RDazBKHr57NzQ_zv59swyu";
-const db=window.supabase.createClient(URL,KEY);
+const db=window.supabase?.createClient ? window.supabase.createClient(URL,KEY) : null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(t){$("panelMsg").textContent=t}
@@ -45,7 +45,7 @@ $("loginForm").addEventListener("submit",async e=>{
  const btn=$("loginForm").querySelector("button[type=submit]");
  $("loginMsg").textContent="Signing in…";btn.disabled=true;btn.textContent="Please wait…";
  try {
-  if(!window.supabase?.createClient) throw new Error("Supabase JS library load zali nahi. Internet connection check karun page refresh kara.");
+  if(!db) throw new Error("Supabase library did not load. Check network/CDN.");
   const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
   if(error) throw error;
   $("loginMsg").textContent="Login successful. Admin access verify hot aahe…";
@@ -56,5 +56,5 @@ $("loginForm").addEventListener("submit",async e=>{
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 $("refresh").addEventListener("click",load);
 $("rows").addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,approve=b.dataset.action==="approve";let note=prompt(approve?"Optional approval note:":"Reason for rejection:");if(note===null)return;if(!approve&&!note.trim()){alert("Please enter a rejection reason.");return}b.disabled=true;const {error}=await db.rpc("admin_review_student",{p_user_id:id,p_approve:approve,p_note:note.trim()});if(error){message(error.message);b.disabled=false;return}message(approve?"Student approved. Student ID generated.":"Application rejected.");await load()});
-db.auth.getSession().then(verifyAdmin);
+if(db){db.auth.getSession().then(verifyAdmin).catch(err=>{$("loginMsg").textContent="Session check failed: "+(err?.message||String(err))})}else{$("loginMsg").textContent="Supabase library did not load. Check internet/CDN access and refresh."}
 </script></body></html>
