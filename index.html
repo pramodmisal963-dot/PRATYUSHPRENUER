@@ -384,7 +384,7 @@
  <div class="student-dash-content">
   <div class="student-dash-toolbar"><span class="dash-portal-label">STUDENT PORTAL</span><div style="display:flex;gap:8px;align-items:center"><button class="btn outline small" id="dashboardProfileButton" type="button" onclick="switchStudentDashTab('profile')">♙ &nbsp; My Profile</button><button class="btn outline small" type="button" onclick="studentLogout()">Logout</button></div></div>
   <div class="student-dash-view" id="dashOverview">
-   <div class="student-dash-head dash-overview-head"><div class="dash-overview-identity"><img id="dashOverviewAvatar" class="dash-overview-avatar" alt="Student profile picture" hidden><div id="dashOverviewAvatarFallback" class="dash-avatar-fallback dash-overview-avatar-fallback">S</div><div><h3 id="dashWelcome">Welcome, Student</h3><p>Your learning journey at Pratyush Skillpreneur starts here.</p></div></div><button type="button" class="btn outline small" onclick="switchStudentDashTab('profile')">Edit Profile Photo</button></div>
+   <div class="student-dash-head"><div><h3 id="dashWelcome">Welcome, Student</h3><p>Your learning journey at Pratyush Skillpreneur starts here.</p></div></div>
    <div class="dash-stat-grid">
     <div class="dash-stat"><span>Student ID</span><strong id="dashStudentId">—</strong></div>
     <div class="dash-stat"><span>Account Status</span><strong id="dashAccountStatus">—</strong></div>
@@ -1006,8 +1006,8 @@ function switchStudentDashTab(tab){
  if(tab==="affiliate")refreshStudentAffiliateLink();
 }
 async function loadStudentAvatar(user){
- const images=[document.getElementById("dashProfileAvatar"),document.getElementById("dashOverviewAvatar")];
- const fallbacks=[document.getElementById("dashProfileAvatarFallback"),document.getElementById("dashOverviewAvatarFallback")];
+ const images=[document.getElementById("dashProfileAvatar")];
+ const fallbacks=[document.getElementById("dashProfileAvatarFallback")];
  const initial=(user?.user_metadata?.full_name||document.getElementById("dashWelcome")?.textContent?.replace("Welcome, ","")||"S").trim().charAt(0).toUpperCase();
  fallbacks.forEach(el=>{if(el)el.textContent=initial;});
  const path=user?.user_metadata?.avatar_path;
