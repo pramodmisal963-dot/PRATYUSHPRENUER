@@ -1011,7 +1011,7 @@ function refreshStudentAffiliateLink(){
  if(target)target.textContent=id;
  if(field)field.value=(id&&id!=="Not generated")?(window.location.origin+window.location.pathname+"?ref="+encodeURIComponent(id)):"Sponsor ID will appear after admin approval.";
 }
-async function copyPackageReferralLink(packageName){
+async async function copyPackageReferralLink(packageName){
  const id=document.getElementById("dashReferralId")?.textContent||"";
  if(!id||id==="Not generated"){authMessage("Your Sponsor ID will be generated after admin approval.",true);return;}
  const url=new URL(window.location.href);url.search="";url.searchParams.set("ref",id);url.searchParams.set("package",packageName);
@@ -1090,7 +1090,7 @@ async function sendPasswordReset(){
  try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl});if(error)throw error;authMessage("Password reset link sent. Please check your inbox.");}
  catch(error){authMessage(error.message||"Could not send reset email.",true)}
 }
-async function studentLogout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message,true);return;}document.getElementById("studentPortalPage")?.classList.remove("active");document.body.style.overflow="";document.getElementById("studentAccountPanel").hidden=true;document.getElementById("studentAccountPanel").style.display="none";document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");currentStudent=null;authMessage("You have been logged out.");}
+async async function studentLogout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message,true);return;}document.getElementById("studentPortalPage")?.classList.remove("active");document.body.style.overflow="";document.getElementById("studentAccountPanel").hidden=true;document.getElementById("studentAccountPanel").style.display="none";document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");currentStudent=null;authMessage("You have been logged out.");}
 const openLoginButton=document.querySelector('.nav-actions button[onclick*="loginModal"]');
 if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");loadStudentSession();});
 const supabaseScript=document.createElement("script");supabaseScript.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";supabaseScript.onload=initStudentAuth;supabaseScript.onerror=()=>authMessage("Could not load Supabase. Check your internet connection.",true);document.head.appendChild(supabaseScript);
