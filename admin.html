@@ -14,6 +14,7 @@
 <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
 <button data-page="students"><span class="ico">♙</span>Students & Logins</button>
 <button data-page="approvals"><span class="ico">✓</span>Payment Approvals</button>
+<button data-page="payouts"><span class="ico">₹</span>Commission Payouts</button>
 <button data-page="offers"><span class="ico">✦</span>Offers & Campaigns</button>
 <button data-page="website"><span class="ico">⚙</span>Website Settings</button>
 <button data-page="social"><span class="ico">◎</span>Social Media</button>
@@ -31,6 +32,20 @@
 </section>
 <section id="students" class="page"><div class="pagehead"><h2>Student Directory & Login Activity</h2><span class="muted" id="studentCount">0 records</span></div><div class="card tablecard"><div class="tabletools"><input id="studentSearch" placeholder="Search name, email, mobile, student ID…"><select id="studentFilter"><option value="all">All students</option><option value="approved">Approved</option><option value="pending">Pending payment</option><option value="restricted">Restricted</option><option value="rejected">Rejected</option></select></div><div class="tablewrap"><table><thead><tr><th>Student / ID</th><th>Email & Mobile</th><th>Package</th><th>Login activity</th><th>Payment / Status</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div></div><p class="notice">Login activity shows the last successful sign-in recorded by Supabase Auth. Passwords are never visible or stored in this dashboard.</p></section>
 <section id="approvals" class="page"><div class="pagehead"><h2>Payment Approval Queue</h2><span class="muted">Verify actual UPI credit before approving.</span></div><div class="card tablecard"><div class="tabletools"><input id="approvalSearch" placeholder="Search student, UTR or package…"></div><div class="tablewrap"><table><thead><tr><th>Student</th><th>Contact</th><th>Package</th><th>Amount</th><th>UTR</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="approvalRows"></tbody></table></div></div></section>
+<section id="payouts" class="page">
+<div class="pagehead"><h2>Commission & Payout Management</h2><span class="muted">Confirm transfers only after actual payment.</span></div>
+<div class="grid stats">
+ <div class="card metric"><div><span class="label">Pending Net Payout</span><strong id="payoutPendingTotal">—</strong><small>Awaiting review</small></div><span class="bubble">◷</span></div>
+ <div class="card metric"><div><span class="label">Approved Net Payout</span><strong id="payoutApprovedTotal">—</strong><small>Ready for manual transfer</small></div><span class="bubble">✓</span></div>
+ <div class="card metric"><div><span class="label">Paid Net Payout</span><strong id="payoutPaidTotal">—</strong><small>Confirmed with UTR</small></div><span class="bubble">₹</span></div>
+ <div class="card metric"><div><span class="label">Commission Records</span><strong id="payoutRecordCount">—</strong><small>Generated entries</small></div><span class="bubble">▤</span></div>
+</div>
+<div class="card tablecard">
+ <div class="tabletools"><input id="payoutSearch" placeholder="Search student, Sponsor ID, package or UTR…"><select id="payoutFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="rejected">Rejected</option></select><button class="btn secondary" id="refreshPayouts">↻ Refresh</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Beneficiary</th><th>Referred Student</th><th>Level</th><th>Gross</th><th>TDS</th><th>Platform Fee</th><th>Net Payout</th><th>Status</th><th>UTR / Action</th></tr></thead><tbody id="payoutRows"><tr><td colspan="9" class="empty">Load payout records to begin.</td></tr></tbody></table></div>
+</div>
+<p class="notice">Approving a payout does not transfer money. Mark as Paid only after the actual bank/UPI transfer and enter its UTR. Confirm TDS applicability and rate with your tax professional.</p>
+</section>
 <section id="offers" class="page"><div class="pagehead"><h2>Offers & Campaign Manager</h2><button class="btn" id="addOffer">+ Add Offer</button></div><div class="card"><p class="muted">Manage offer title, description, validity and visibility. These are saved as website content settings.</p><div id="offerList"></div><div class="formactions"><button class="btn" id="saveOffers">Save Offers</button></div></div></section>
 <section id="website" class="page"><div class="pagehead"><h2>Website Content Settings</h2></div><div class="card"><div class="formgrid"><div class="field full"><label>Announcement bar text</label><input id="announcement" placeholder="Enter announcement for the website"></div><div class="field full"><label>Homepage hero title</label><input id="heroTitle" placeholder="Homepage heading"></div><div class="field full"><label>Homepage subtitle</label><textarea id="heroSubtitle" placeholder="Short supporting message"></textarea></div></div><div class="formactions"><button class="btn" id="saveWebsite">Save Website Settings</button></div><p class="notice">Settings are securely stored in Supabase. To display these edits on the public homepage, the public website must read the saved settings through the provided public settings function.</p></div></section>
 <section id="social" class="page"><div class="pagehead"><h2>Social Media Links</h2></div><div class="card"><div class="formgrid"><div class="field"><label>Instagram URL</label><input id="socialInstagram" placeholder="https://instagram.com/"></div><div class="field"><label>Facebook URL</label><input id="socialFacebook" placeholder="https://facebook.com/"></div><div class="field"><label>YouTube URL</label><input id="socialYoutube" placeholder="https://youtube.com/"></div><div class="field"><label>LinkedIn URL</label><input id="socialLinkedin" placeholder="https://linkedin.com/"></div></div><div class="formactions"><button class="btn" id="saveSocial">Save Social Links</button></div></div></section>
@@ -44,7 +59,7 @@ const $=id=>id.startsWith("[")?document.querySelector(id):document.getElementByI
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString():"Never";
 function toast(t){$("toast").textContent=t;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
-function goto(page){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={dashboard:["Dashboard Overview","Live registration and platform activity."],students:["Students & Login Activity","Student records, last sign-in and access control."],approvals:["Payment Approvals","Review pending student payments."],offers:["Offers & Campaigns","Manage promotional content."],website:["Website Settings","Manage homepage content."],social:["Social Media Links","Update official social profiles."]};$("pageTitle").textContent=titles[page][0];$("pageSubtitle").textContent=titles[page][1];}
+function goto(page){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));const titles={dashboard:["Dashboard Overview","Live registration and platform activity."],students:["Students & Login Activity","Student records, last sign-in and access control."],approvals:["Payment Approvals","Review pending student payments."],payouts:["Commission Payouts","Review commissions and manually confirm student payouts."],offers:["Offers & Campaigns","Manage promotional content."],website:["Website Settings","Manage homepage content."],social:["Social Media Links","Update official social profiles."]};$("pageTitle").textContent=titles[page][0];$("pageSubtitle").textContent=titles[page][1];}
 async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 function statusPill(v){let cls=v==="approved"||v==="verified"?"green":v==="rejected"?"red":"gold";return '<span class="pill '+cls+'">'+esc(v||"—")+'</span>'}
 async function refreshAll(){
@@ -55,8 +70,43 @@ async function refreshAll(){
   $("packageBars").innerHTML=(stats.by_package||[]).length?(stats.by_package||[]).map(x=>'<div class="barrow"><b>'+esc(x.package)+'</b><div class="track"><div class="fill" style="width:'+Math.round((Number(x.registrations)||0)/max*100)+'%"></div></div><strong>'+esc(x.registrations)+'</strong></div>').join(""):'<div class="empty">No package registrations yet.</div>';
   $("recentRows").innerHTML=students.slice(0,6).map(x=>'<tr><td><b>'+esc(x.full_name)+'</b><div class="muted">'+esc(x.email)+'</div></td><td>'+esc(x.package_name)+'</td><td>'+date(x.created_at)+'</td><td>'+statusPill(x.payment_status)+'</td><td>'+statusPill(x.account_status)+'</td></tr>').join("")||'<tr><td colspan="5" class="empty">No registrations yet.</td></tr>';
   renderStudents();renderApprovals();
+  if(document.getElementById("payouts")?.classList.contains("active"))loadPayouts();
  }catch(e){toast("Dashboard data error: "+e.message)}
 }
+let payoutRows=[];
+const money=value=>"₹"+Number(value||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function loadPayouts(){
+ const body=$("payoutRows");body.innerHTML='<tr><td colspan="9" class="empty">Loading commission ledger…</td></tr>';
+ try{
+  const rows=await rpc("admin_list_commission_payouts",{p_status:$("payoutFilter").value||"all"});
+  payoutRows=Array.isArray(rows)?rows:[];
+  const totals=payoutRows.reduce((acc,row)=>{acc[row.payout_status]=(acc[row.payout_status]||0)+Number(row.net_payout||0);return acc;},{});
+  $("payoutPendingTotal").textContent=money(totals.pending||0);$("payoutApprovedTotal").textContent=money(totals.approved||0);$("payoutPaidTotal").textContent=money(totals.paid||0);$("payoutRecordCount").textContent=String(payoutRows.length);
+  renderPayoutRows();
+ }catch(error){body.innerHTML='<tr><td colspan="9" class="empty">Could not load payout records: '+esc(error.message)+'</td></tr>';toast("Commission payout error: "+error.message);}
+}
+function renderPayoutRows(){
+ const q=$("payoutSearch").value.toLowerCase();
+ const rows=payoutRows.filter(x=>[x.beneficiary_name,x.beneficiary_email,x.beneficiary_student_code,x.enrolled_student_name,x.package_name,x.payout_utr].join(" ").toLowerCase().includes(q));
+ $("payoutRows").innerHTML=rows.map(x=>{
+  const actions=x.payout_status==="pending"?'<button class="btn success" data-payout-approve="'+esc(x.commission_id)+'">Approve</button><button class="btn danger" data-payout-reject="'+esc(x.commission_id)+'">Reject</button>':x.payout_status==="approved"?'<button class="btn success" data-payout-paid="'+esc(x.commission_id)+'">Mark Paid</button>':'<span class="muted">'+(x.payout_utr?'UTR: '+esc(x.payout_utr):'—')+'</span>';
+  return '<tr><td><b>'+esc(x.beneficiary_name)+'</b><div class="muted">'+esc(x.beneficiary_student_code||x.beneficiary_email)+'</div></td><td>'+esc(x.enrolled_student_name)+'<div class="muted">'+esc(x.package_name)+'</div></td><td>Level '+esc(x.level)+'</td><td>'+money(x.gross_commission)+'</td><td>'+money(x.tds_amount)+'</td><td>'+money(x.platform_fee_amount)+'</td><td><b>'+money(x.net_payout)+'</b></td><td>'+statusPill(x.payout_status)+'</td><td><div class="actions">'+actions+'</div>'+(x.payout_utr?'<small class="muted">'+esc(x.payout_utr)+'</small>':'')+'</td></tr>';
+ }).join("")||'<tr><td colspan="9" class="empty">No commission records for this filter.</td></tr>';
+}
+async function updatePayout(id,status){
+ let utr=null,note=null;
+ if(status==="paid"){utr=prompt("Enter actual bank/UPI transfer UTR:");if(utr===null)return;if(!utr.trim()){toast("UTR is required to mark payout as paid.");return;}}
+ if(status==="rejected"){note=prompt("Enter rejection reason:");if(note===null||!note.trim())return;}
+ if(status==="approved"){note=prompt("Optional approval note:");if(note===null)return;}
+ try{await rpc("admin_update_commission_payout",{p_commission_id:id,p_status:status,p_utr:utr,p_note:note});toast(status==="paid"?"Payout marked paid with UTR.":status==="approved"?"Payout approved.":"Payout rejected.");await loadPayouts();}
+ catch(error){toast("Payout update failed: "+error.message);}
+}
+$("payoutRows").addEventListener("click",e=>{
+ const b=e.target.closest("[data-payout-approve],[data-payout-reject],[data-payout-paid]");if(!b)return;
+ const id=b.dataset.payoutApprove||b.dataset.payoutReject||b.dataset.payoutPaid;
+ updatePayout(id,b.dataset.payoutApprove?"approved":b.dataset.payoutReject?"rejected":"paid");
+});
+$("payoutSearch").addEventListener("input",renderPayoutRows);$("payoutFilter").addEventListener("change",loadPayouts);$("refreshPayouts").addEventListener("click",loadPayouts);
 function renderStudents(){
  const q=$("studentSearch").value.toLowerCase(),f=$("studentFilter").value;
  const arr=students.filter(x=>{const s=[x.full_name,x.email,x.mobile,x.student_id,x.package_name].join(" ").toLowerCase();return s.includes(q)&&(f==="all"||(f==="approved"&&x.account_status==="approved")||(f==="pending"&&x.payment_status==="pending")||(f==="restricted"&&x.is_restricted)||(f==="rejected"&&x.account_status==="rejected"))});
@@ -77,7 +127,7 @@ async function saveSettings(){try{await rpc("admin_save_site_settings",{p_settin
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMsg").textContent="Signing in…";try{if(!db)throw new Error("Supabase library did not load");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await checkAdmin()}catch(err){$("loginMsg").textContent=err.message}});
 async function checkAdmin(){const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user)throw new Error("Please login.");const {data:admin,error:ae}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(ae)throw ae;if(!admin){await db.auth.signOut();throw new Error("This account is not authorized as admin.")}$("loginView").classList.add("hidden");$("app").classList.remove("hidden");await refreshAll();await loadSettings()}
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};$("refreshBtn").onclick=()=>{refreshAll();loadSettings()};
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>goto(b.dataset.page));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>goto(b.dataset.goto));
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{goto(b.dataset.page);if(b.dataset.page==="payouts")loadPayouts()});document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>goto(b.dataset.goto));
 $("studentSearch").oninput=renderStudents;$("studentFilter").onchange=renderStudents;$("approvalSearch").oninput=renderApprovals;
 $("studentRows").onclick=async e=>{const edit=e.target.closest("[data-edit]"),rest=e.target.closest("[data-restrict]");if(edit){const x=students.find(s=>s.id===edit.dataset.edit);if(!x)return;$("editId").value=x.id;$("editName").value=x.full_name||"";$("editMobile").value=x.mobile||"";$("editCity").value=x.city||"";$("editState").value=x.state||"";$("editEducation").value=x.education||"";$("editCourse").value=x.interested_course||"";$("studentModal").classList.add("open")}if(rest){const x=students.find(s=>s.id===rest.dataset.restrict),restrict=rest.dataset.state==="true";const reason=restrict?prompt("Restriction reason (visible to admin):"):"";if(restrict&&reason===null)return;try{await rpc("admin_set_student_restriction",{p_user_id:x.id,p_restrict:restrict,p_reason:reason||null});toast(restrict?"Student access restricted.":"Student access restored.");await refreshAll()}catch(err){toast(err.message)}}};
 $("studentEditForm").onsubmit=async e=>{e.preventDefault();try{await rpc("admin_update_student",{p_user_id:$("editId").value,p_full_name:$("editName").value,p_mobile:$("editMobile").value,p_city:$("editCity").value,p_state:$("editState").value,p_education:$("editEducation").value,p_interested_course:$("editCourse").value});$("studentModal").classList.remove("open");toast("Student details updated.");await refreshAll()}catch(err){toast("Update failed: "+err.message)}};
