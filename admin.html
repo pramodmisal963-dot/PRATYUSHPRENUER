@@ -78,7 +78,7 @@ const money=value=>"₹"+Number(value||0).toLocaleString("en-IN",{minimumFractio
 async function loadPayouts(){
  const body=$("payoutRows");body.innerHTML='<tr><td colspan="9" class="empty">Loading commission ledger…</td></tr>';
  try{
-  const rows=await rpc("admin_list_commission_payouts",{p_status:$("payoutFilter").value||"all"});
+  const rows=await rpc("admin_list_commission_payouts",{p_status:"all"});
   payoutRows=Array.isArray(rows)?rows:[];
   const totals=payoutRows.reduce((acc,row)=>{acc[row.payout_status]=(acc[row.payout_status]||0)+Number(row.net_payout||0);return acc;},{});
   $("payoutPendingTotal").textContent=money(totals.pending||0);$("payoutApprovedTotal").textContent=money(totals.approved||0);$("payoutPaidTotal").textContent=money(totals.paid||0);$("payoutRecordCount").textContent=String(payoutRows.length);
@@ -86,8 +86,8 @@ async function loadPayouts(){
  }catch(error){body.innerHTML='<tr><td colspan="9" class="empty">Could not load payout records: '+esc(error.message)+'</td></tr>';toast("Commission payout error: "+error.message);}
 }
 function renderPayoutRows(){
- const q=$("payoutSearch").value.toLowerCase();
- const rows=payoutRows.filter(x=>[x.beneficiary_name,x.beneficiary_email,x.beneficiary_student_code,x.enrolled_student_name,x.package_name,x.payout_utr].join(" ").toLowerCase().includes(q));
+ const q=$("payoutSearch").value.toLowerCase(),status=$("payoutFilter").value||"all";
+ const rows=payoutRows.filter(x=>(status==="all"||x.payout_status===status)&&[x.beneficiary_name,x.beneficiary_email,x.beneficiary_student_code,x.enrolled_student_name,x.package_name,x.payout_utr].join(" ").toLowerCase().includes(q));
  $("payoutRows").innerHTML=rows.map(x=>{
   const actions=x.payout_status==="pending"?'<button class="btn success" data-payout-approve="'+esc(x.commission_id)+'">Approve</button><button class="btn danger" data-payout-reject="'+esc(x.commission_id)+'">Reject</button>':x.payout_status==="approved"?'<button class="btn success" data-payout-paid="'+esc(x.commission_id)+'">Mark Paid</button>':'<span class="muted">'+(x.payout_utr?'UTR: '+esc(x.payout_utr):'—')+'</span>';
   return '<tr><td><b>'+esc(x.beneficiary_name)+'</b><div class="muted">'+esc(x.beneficiary_student_code||x.beneficiary_email)+'</div></td><td>'+esc(x.enrolled_student_name)+'<div class="muted">'+esc(x.package_name)+'</div></td><td>Level '+esc(x.level)+'</td><td>'+money(x.gross_commission)+'</td><td>'+money(x.tds_amount)+'</td><td>'+money(x.platform_fee_amount)+'</td><td><b>'+money(x.net_payout)+'</b></td><td>'+statusPill(x.payout_status)+'</td><td><div class="actions">'+actions+'</div>'+(x.payout_utr?'<small class="muted">'+esc(x.payout_utr)+'</small>':'')+'</td></tr>';
