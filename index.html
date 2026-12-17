@@ -926,7 +926,7 @@ function showStudentPanel(user,profile){
  document.getElementById("dashWelcome").textContent="Welcome, "+name;
  document.getElementById("dashStudentId").textContent=studentId;
  document.getElementById("dashAccountStatus").textContent=user.email_confirmed_at?"Active":"Email pending";
- document.getElementById("dashCourseCount").textContent="0";
+ const courseCountEl=document.getElementById("dashCourseCount");if(courseCountEl)courseCountEl.textContent="0";
  document.getElementById("dashReferralId").textContent=referral;
  document.getElementById("dashFullName").value=name;
  document.getElementById("dashEmail").value=email;
@@ -942,7 +942,7 @@ function showStudentPanel(user,profile){
  document.getElementById("dashProfileDisplayName").textContent=name;
  loadStudentAvatar(user);
  switchStudentDashTab("overview");
- document.getElementById("authStatus").textContent=user.email_confirmed_at?"Your account is active. Welcome to Pratyush Skillpreneur.":"Your account is created. Please verify your email to activate access.";
+ const authStatusEl=document.getElementById("authStatus");if(authStatusEl)authStatusEl.textContent=user.email_confirmed_at?"Your account is active. Welcome to Pratyush Skillpreneur.":"Your account is created. Please verify your email to activate access.";
 }
 async function loadStudentEarnings(){
  const ids={daily:"earningDaily",weekly:"earningWeekly",monthly:"earningMonthly",total:"earningTotal"};
@@ -966,7 +966,7 @@ async function loadStudentEarnings(){
 }
 function switchStudentDashTab(tab){
  const ids={overview:"dashOverview",profile:"dashProfile",affiliate:"dashAffiliate",courses:"dashCourses",progress:"dashProgress",upgrade:"dashUpgrade",leaderboard:"dashLeaderboard",team:"dashTeam",reports:"dashReports",freelancing:"dashFreelancing",training:"dashTraining",webinars:"dashWebinars",offers:"dashOffers",targets:"dashTargets",help:"dashHelp",community:"dashCommunity",settings:"dashSettings"};
- Object.entries(ids).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel)panel.hidden=key!==tab;});
+ Object.entries(ids).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel){panel.hidden=key!==tab;panel.style.display=key===tab?"block":"none";}});
  document.querySelectorAll(".student-dash-nav [data-dash-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.dashTab===tab));
  if(tab==="affiliate")refreshStudentAffiliateLink();
 }
