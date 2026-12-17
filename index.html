@@ -28,6 +28,7 @@
 .avatar-crop-controls label{font-size:11px;font-weight:700;color:#514650}
 .avatar-crop-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
 @media(max-width:540px){.avatar-crop-card{padding:17px}.dash-overview-avatar,.dash-overview-avatar-fallback{width:54px;height:54px;min-width:54px}}
+.dash-overview-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.dash-overview-identity{display:flex;align-items:center;gap:16px;min-width:0}.dash-overview-avatar{width:66px;height:66px;min-width:66px;border-radius:50%;object-fit:cover;border:3px solid #f0dce5;box-shadow:0 4px 14px #2a101d20}.dash-overview-avatar[hidden]{display:none!important}@media(max-width:540px){.dash-overview-avatar{width:54px;height:54px;min-width:54px}}
 /* Professional section imagery */
 .hero-visual{
   background:
@@ -384,7 +385,7 @@
  <div class="student-dash-content">
   <div class="student-dash-toolbar"><span class="dash-portal-label">STUDENT PORTAL</span><div style="display:flex;gap:8px;align-items:center"><button class="btn outline small" id="dashboardProfileButton" type="button" onclick="switchStudentDashTab('profile')">♙ &nbsp; My Profile</button><button class="btn outline small" type="button" onclick="studentLogout()">Logout</button></div></div>
   <div class="student-dash-view" id="dashOverview">
-   <div class="student-dash-head"><div><h3 id="dashWelcome">Welcome, Student</h3><p>Your learning journey at Pratyush Skillpreneur starts here.</p></div></div>
+   <div class="student-dash-head dash-overview-head"><div class="dash-overview-identity"><img id="dashOverviewAvatar" class="dash-overview-avatar" alt="Student profile picture" hidden><div><h3 id="dashWelcome">Welcome, Student</h3><p>Your learning journey at Pratyush Skillpreneur starts here.</p></div></div></div>
    <div class="dash-stat-grid">
     <div class="dash-stat"><span>Student ID</span><strong id="dashStudentId">—</strong></div>
     <div class="dash-stat"><span>Account Status</span><strong id="dashAccountStatus">—</strong></div>
@@ -1006,8 +1007,8 @@ function switchStudentDashTab(tab){
  if(tab==="affiliate")refreshStudentAffiliateLink();
 }
 async function loadStudentAvatar(user){
- const images=[document.getElementById("dashProfileAvatar")];
- const fallbacks=[document.getElementById("dashProfileAvatarFallback")];
+ const images=[document.getElementById("dashProfileAvatar"),document.getElementById("dashOverviewAvatar")];
+ const fallbacks=[document.getElementById("dashProfileAvatarFallback"),null];
  const initial=(user?.user_metadata?.full_name||document.getElementById("dashWelcome")?.textContent?.replace("Welcome, ","")||"S").trim().charAt(0).toUpperCase();
  fallbacks.forEach(el=>{if(el)el.textContent=initial;});
  const path=user?.user_metadata?.avatar_path;
