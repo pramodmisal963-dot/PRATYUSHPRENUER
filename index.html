@@ -993,11 +993,44 @@ function switchStudentDashTab(tab){
 async function loadStudentAvatar(user){
  const img=document.getElementById("dashProfileAvatar"),fallback=document.getElementById("dashProfileAvatarFallback");
  const path=user?.user_metadata?.avatar_path;
- if(!path){img.hidden=true;fallback.hidden=false;fallback.textContent=(user?.user_metadata?.full_name||"S").trim().charAt(0).toUpperCase();return;}
+ if(!img||!fallback)return;
+ if(!path){img.removeAttribute("src");img.hidden=true;fallback.hidden=false;fallback.textContent=(user?.user_metadata?.full_name||"S").trim().charAt(0).toUpperCase();return;}
  const {data,error}=await supabaseClient.storage.from(STUDENT_AVATAR_BUCKET).createSignedUrl(path,3600);
- if(error||!data?.signedUrl){img.hidden=true;fallback.hidden=false;return;}
- img.src=data.signedUrl;img.hidden=false;fallback.hidden=true;
+ if(error||!data?.signedUrl){img.removeAttribute("src");img.hidden=true;fallback.hidden=false;authMessage("Profile photo could not be loaded. Please upload it again.",true);return;}
+ img.onload=()=>{img.hidden=false;fallback.hidden=true;};
+ img.onerror=()=>{img.hidden=true;fallback.hidden=false;};
+ img.src=data.signedUrl;
 }
+const avatarInput=document.getElementById("dashProfilePhotoInput");
+if(avatarInput)avatarInput.addEventListener("change",async e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ const allowed=["image/jpeg","image/png","image/webp"];
+ if(!allowed.includes(file.type)){authMessage("Please select a JPG, PNG or WEBP image.",true);e.target.value="";return;}
+ if(file.size>3*1024*1024){authMessage("Photo must be 3 MB or smaller.",true);e.target.value="";return;}
+ if(!supabaseClient||!currentStudent){authMessage("Please sign in again before uploading your profile photo.",true);e.target.value="";return;}
+ const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+ const path=currentStudent.id+"/avatar-"+Date.now()+"."+ext;
+ const label=document.querySelector('label[for="dashProfilePhotoInput"]');
+ const oldLabel=label?.textContent;
+ if(label)label.textContent="Uploading photo…";
+ avatarInput.disabled=true;
+ try{
+  const {error:uploadError}=await supabaseClient.storage.from(STUDENT_AVATAR_BUCKET).upload(path,file,{cacheControl:"3600",upsert:true,contentType:file.type});
+  if(uploadError)throw uploadError;
+  const {data,error:updateError}=await supabaseClient.auth.updateUser({data:{avatar_path:path}});
+  if(updateError)throw updateError;
+  currentStudent=data.user;
+  await loadStudentAvatar(data.user);
+  authMessage("Profile photo uploaded successfully.");
+ }catch(error){
+  authMessage("Photo upload failed: "+(error.message||"Please check the student-avatars storage bucket and its access policies."),true);
+ }finally{
+  avatarInput.disabled=false;
+  if(label)label.textContent=oldLabel||"Change profile picture";
+  avatarInput.value="";
+ }
+});
 async function copyStudentReferral(){
  const value=document.getElementById("dashReferralId").textContent;
  if(!value||value==="Not generated"){authMessage("Referral ID is not available yet.",true);return;}
