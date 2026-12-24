@@ -1,5 +1,9 @@
 -- Referral package eligibility; additive migration. Review before production.
 begin;
+alter table public.commission_enrollments
+ add column if not exists level_1_company_amount numeric(12,2) not null default 0 check(level_1_company_amount>=0);
+alter table public.commission_enrollments
+ add column if not exists level_2_company_amount numeric(12,2) not null default 0 check(level_2_company_amount>=0);
 create or replace function public.referral_package_rank(p_name text)
 returns integer language sql immutable
 set search_path=pg_catalog
@@ -100,4 +104,117 @@ drop trigger if exists guard_referral_package_eligibility on public.student_prof
 create trigger guard_referral_package_eligibility
 before insert or update of payment_status,account_status,package_name,referral_code
 on public.student_profiles for each row execute function public.guard_referral_package_eligibility();
+CREATE OR REPLACE FUNCTION public.generate_referral_commissions()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'auth'
+AS $function$
+DECLARE
+  v_enrollment_id uuid;
+  v_sponsor_id uuid;
+  v_second_sponsor_id uuid;
+  v_price numeric(12,2);
+BEGIN
+  IF NEW.payment_status IS DISTINCT FROM 'verified'
+     OR NEW.account_status IS DISTINCT FROM 'approved' THEN
+    RETURN NEW;
+  END IF;
+
+  v_price := NEW.package_price;
+  IF v_price IS NULL OR v_price <= 0 THEN
+    RAISE EXCEPTION 'Cannot generate referral commissions: approved package price is missing';
+  END IF;
+
+  IF NEW.referral_code IS NOT NULL AND btrim(NEW.referral_code) <> '' THEN
+    SELECT p.id INTO v_sponsor_id
+    FROM public.student_profiles p
+    WHERE upper(p.referral_id) = upper(btrim(NEW.referral_code))
+      AND p.id <> NEW.id
+      AND p.account_status = 'approved'
+      AND p.payment_status = 'verified'
+      AND coalesce(p.is_restricted,false) = false
+    LIMIT 1;
+  END IF;
+
+  IF v_sponsor_id IS NOT NULL THEN
+    SELECT p.id INTO v_second_sponsor_id
+    FROM public.student_profiles direct_sponsor
+    JOIN public.student_profiles p
+      ON upper(p.referral_id) = upper(btrim(direct_sponsor.referral_code))
+    WHERE direct_sponsor.id = v_sponsor_id
+      AND p.id <> NEW.id
+      AND p.id <> v_sponsor_id
+      AND p.account_status = 'approved'
+      AND p.payment_status = 'verified'
+      AND coalesce(p.is_restricted,false) = false
+    LIMIT 1;
+  END IF;
+
+  INSERT INTO public.commission_enrollments(
+    enrolled_student_id,
+    package_name,
+    package_price,
+    company_share_amount,
+    level_1_company_amount,
+    level_2_company_amount
+  ) VALUES (
+    NEW.id,
+    coalesce(NEW.package_name,'Unspecified'),
+    v_price,
+    round(v_price * 0.30,2),
+    CASE WHEN v_sponsor_id IS NULL THEN round(v_price * 0.60,2) ELSE 0 END,
+    CASE WHEN v_second_sponsor_id IS NULL THEN round(v_price * 0.10,2) ELSE 0 END
+  )
+  ON CONFLICT (enrolled_student_id) DO NOTHING
+  RETURNING id INTO v_enrollment_id;
+
+  IF v_enrollment_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF v_sponsor_id IS NOT NULL THEN
+    INSERT INTO public.commission_ledger(
+      enrollment_id, enrolled_student_id, beneficiary_student_id, level,
+      commission_rate, gross_commission, tds_amount, platform_fee_amount, net_payout
+    ) VALUES (
+      v_enrollment_id, NEW.id, v_sponsor_id, 1,
+      60.00,
+      round(v_price * 0.60,2),
+      round(round(v_price * 0.60,2) * 0.02,2),
+      round(round(v_price * 0.60,2) * 0.03,2),
+      round(
+        round(v_price * 0.60,2)
+        - round(round(v_price * 0.60,2) * 0.02,2)
+        - round(round(v_price * 0.60,2) * 0.03,2),2
+      )
+    )
+    ON CONFLICT (enrolled_student_id, beneficiary_student_id, level) DO NOTHING;
+  END IF;
+
+  IF v_second_sponsor_id IS NOT NULL THEN
+    INSERT INTO public.commission_ledger(
+      enrollment_id, enrolled_student_id, beneficiary_student_id, level,
+      commission_rate, gross_commission, tds_amount, platform_fee_amount, net_payout
+    ) VALUES (
+      v_enrollment_id, NEW.id, v_second_sponsor_id, 2,
+      10.00,
+      round(v_price * 0.10,2),
+      round(round(v_price * 0.10,2) * 0.02,2),
+      round(round(v_price * 0.10,2) * 0.03,2),
+      round(
+        round(v_price * 0.10,2)
+        - round(round(v_price * 0.10,2) * 0.02,2)
+        - round(round(v_price * 0.10,2) * 0.03,2),2
+      )
+    )
+    ON CONFLICT (enrolled_student_id, beneficiary_student_id, level) DO NOTHING;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+
+revoke all on function public.generate_referral_commissions() from public;
 commit;
