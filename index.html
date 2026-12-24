@@ -1085,7 +1085,7 @@ async function loadStudentEarnings(){
   const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
   const todayKey=p.year+"-"+p.month+"-"+p.day;
   const todayStart=new Date(todayKey+"T00:00:00+05:30");
-  const dayOfWeek=(todayStart.getUTCDay()+6)%7;
+  const dayOfWeek=(new Date(todayKey+"T00:00:00Z").getUTCDay()+6)%7;
   const weekStart=new Date(todayStart.getTime()-dayOfWeek*86400000);
   const monthStart=new Date(p.year+"-"+p.month+"-01T00:00:00+05:30");
   let daily=0,weekly=0,monthly=0,total=0;
