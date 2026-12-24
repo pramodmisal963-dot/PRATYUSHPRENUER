@@ -392,7 +392,7 @@
     <div class="dash-stat"><span>Selected Package</span><strong id="dashPackageName">Not assigned</strong></div>
    </div>
    <div class="earning-section">
-    <div class="earning-section-head"><div><h4>Earnings Overview</h4><p>Your verified earnings summary</p></div><span id="earningUpdated">Live ledger</span></div>
+    <div class="earning-section-head"><div><h4>Earnings Overview</h4><p>Your gross referral earnings before deductions</p></div><span id="earningUpdated">Live ledger</span></div>
     <div class="earning-grid">
      <article class="earning-card earning-daily"><span class="earning-icon">◷</span><div class="earning-label">Daily Earnings</div><strong id="earningDaily">₹0</strong><small>Today</small></article>
      <article class="earning-card earning-weekly"><span class="earning-icon">↗</span><div class="earning-label">Weekly Earnings</div><strong id="earningWeekly">₹0</strong><small>This week</small></article>
@@ -1075,7 +1075,7 @@ async function loadStudentEarnings(){
   // The commission ledger is the single source of truth. Exclude rejected payouts;
   // do not combine this with the legacy student_earnings table (prevents double counting).
   const {data:rows,error}=await supabaseClient.from("commission_ledger")
-   .select("net_payout,created_at,payout_status")
+   .select("gross_commission,created_at,payout_status")
    .eq("beneficiary_student_id",currentStudent.id)
    .neq("payout_status","rejected")
    .order("created_at",{ascending:false});
@@ -1090,7 +1090,7 @@ async function loadStudentEarnings(){
   const monthStart=new Date(p.year+"-"+p.month+"-01T00:00:00+05:30");
   let daily=0,weekly=0,monthly=0,total=0;
   (rows||[]).forEach(row=>{
-   const amount=Number(row.net_payout||0),created=new Date(row.created_at);
+   const amount=Number(row.gross_commission||0),created=new Date(row.created_at);
    if(!Number.isFinite(amount)||Number.isNaN(created.getTime()))return;
    total+=amount;
    if(created>=todayStart)daily+=amount;
@@ -1102,7 +1102,7 @@ async function loadStudentEarnings(){
   document.getElementById(ids.monthly).textContent=money(monthly);
   document.getElementById(ids.total).textContent=money(total);
   document.getElementById("earningUpdated").textContent="Commission ledger";
-  document.getElementById("earningNote").textContent="Verified referral commission net of 2% TDS and 3% platform charges. Rejected payouts are excluded.";
+  document.getElementById("earningNote").textContent="Gross referral commission before deductions. Rejected payouts are excluded. TDS and platform charges are deducted from payouts.";
  }catch(error){
   Object.values(ids).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
   document.getElementById("earningUpdated").textContent="Not connected";
