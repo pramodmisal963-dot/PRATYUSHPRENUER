@@ -399,20 +399,6 @@
      <article class="earning-card earning-monthly"><span class="earning-icon">▦</span><div class="earning-label">Monthly Earnings</div><strong id="earningMonthly">₹0</strong><small>This month</small></article>
      <article class="earning-card earning-total"><span class="earning-icon">₹</span><div class="earning-label">Total Earnings</div><strong id="earningTotal">₹0</strong><small>All-time verified</small></article>
     </div>
-    <div class="commission-panel" id="commissionPanel">
-     <div class="commission-panel-head"><div><h4>Referral Commission</h4><p>Commission records generated from verified student enrollments</p></div><span id="commissionStatus">Live ledger</span></div>
-     <div class="commission-metrics">
-      <div><span>Level 1 Gross</span><strong id="commissionL1">₹0</strong></div>
-      <div><span>Level 2 Gross</span><strong id="commissionL2">₹0</strong></div>
-      <div><span>TDS Deducted</span><strong id="commissionTds">₹0</strong></div>
-      <div><span>Platform Charges</span><strong id="commissionFees">₹0</strong></div>
-      <div class="commission-net"><span>Net Commission</span><strong id="commissionNet">₹0</strong></div>
-      <div><span>Pending Payout</span><strong id="commissionPending">₹0</strong></div>
-      <div><span>Approved Payout</span><strong id="commissionApproved">₹0</strong></div>
-      <div><span>Paid Payout</span><strong id="commissionPaid">₹0</strong></div>
-     </div>
-     <p class="earning-note" id="commissionNote">Commission is calculated only after admin verifies the enrollment payment. Net amount is after the configured 2% TDS and 3% platform fee.</p>
-    </div>
     <p class="earning-note" id="earningNote">Only verified earning entries are included. Pending or unverified amounts are excluded.</p>
    </div>
    <div class="dash-referral"><div><span style="display:block;font-size:10px;color:var(--muted);margin-bottom:4px">YOUR REFERRAL ID</span><strong id="dashReferralId">—</strong></div><button type="button" onclick="copyStudentReferral()">Copy ID</button></div>
@@ -1108,18 +1094,7 @@ async function loadStudentEarnings(){
   document.getElementById("earningUpdated").textContent="Not connected";
   document.getElementById("earningNote").textContent="Referral commission ledger could not be loaded: "+(error.message||"Please contact support.");
  }
- try{
-  const {data,error}=await supabaseClient.rpc("student_commission_summary");
-  if(error)throw error;
-  const rejected=Number(data?.rejected_net||0);
-  const fields={commissionL1:data?.level1_gross,commissionL2:data?.level2_gross,commissionTds:data?.tds_total,commissionFees:data?.platform_fee_total,commissionNet:Math.max(0,Number(data?.net_total||0)-rejected),commissionPending:data?.pending_net,commissionApproved:data?.approved_net,commissionPaid:data?.paid_net};
-  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=money(value);});
-  document.getElementById("commissionStatus").textContent="Connected";
-  document.getElementById("commissionNote").textContent="Commission figures come from the commission ledger. Net amounts exclude rejected payouts; paid amounts require admin confirmation and UTR.";
- }catch(error){
-  document.getElementById("commissionStatus").textContent="Not connected";
-  document.getElementById("commissionNote").textContent="Commission summary could not be loaded: "+(error.message||"Please contact the administrator.");
- }
+
 }
 function switchStudentDashTab(tab){
  if(tab==="upgrade"&&String(document.getElementById("dashPackageName")?.textContent||"").toLowerCase().includes("premium"))tab="overview";
