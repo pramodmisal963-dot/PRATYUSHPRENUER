@@ -876,6 +876,8 @@ const registrationPackageSelect=document.getElementById("regPackage");
 const registrationPackageNote=document.getElementById("regPackageNote");
 let allowedReferralPackages=Object.values(packageOptions);
 let referralPackageRulesReady=false;
+let verifiedReferralCode=null;
+let referralRuleRequest=0;
 function renderAllowedRegistrationPackages(preferredName){
  if(!registrationPackageSelect)return;
  const current=preferredName||registrationPackageSelect.value||selectedPaymentPackage?.name||"";
@@ -891,11 +893,14 @@ function renderAllowedRegistrationPackages(preferredName){
 }
 async function loadReferralPackageRules(code,preferredName){
  const normalized=String(code||"").trim().toUpperCase();
+ const requestId=++referralRuleRequest;
+ verifiedReferralCode=null;
  allowedReferralPackages=Object.values(packageOptions);
  referralPackageRulesReady=false;
  if(!normalized){
   renderAllowedRegistrationPackages(preferredName);
   referralPackageRulesReady=true;
+  verifiedReferralCode="";
   if(registrationPackageNote)registrationPackageNote.textContent="No referral code: all packages are available.";
   return true;
  }
@@ -908,21 +913,24 @@ async function loadReferralPackageRules(code,preferredName){
  try{
   const {data,error}=await supabaseClient.rpc("referral_allowed_packages",{p_referral_code:normalized});
   if(error)throw error;
+  if(requestId!==referralRuleRequest)return false;
   const names=Array.isArray(data?.allowed_packages)?data.allowed_packages:[];
   allowedReferralPackages=names.map(name=>packageOptions[String(name).toLowerCase()]).filter(Boolean);
   if(!allowedReferralPackages.length)throw new Error("This referral code has no eligible package permissions. Please contact support.");
   renderAllowedRegistrationPackages(preferredName);
   referralPackageRulesReady=true;
+  verifiedReferralCode=normalized;
   if(registrationPackageNote)registrationPackageNote.textContent="Packages available through this referral: "+allowedReferralPackages.map(p=>p.name.replace(" Package","")).join(", ")+".";
   return true;
  }catch(error){
+  if(requestId!==referralRuleRequest)return false;
   allowedReferralPackages=[];
   renderAllowedRegistrationPackages("");
   if(registrationPackageNote)registrationPackageNote.textContent=error.message||"Could not verify referral package permissions.";
   authMessage(error.message||"Could not verify referral package permissions.",true);
   return false;
  }finally{
-  if(registrationPackageSelect)registrationPackageSelect.disabled=false;
+  if(requestId===referralRuleRequest&&registrationPackageSelect)registrationPackageSelect.disabled=false;
  }
 }
 if(registrationPackageSelect){
@@ -1212,7 +1220,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit",async e
  if(password!==confirm){authMessage("Passwords do not match. Please check again.",true);return;}
  if(password.length<8){authMessage("Password must contain at least 8 characters.",true);return;}
  const signupReferralCode=String(data.get("referral_code")||"").trim().toUpperCase();
- if(!referralPackageRulesReady||signupReferralCode!==incomingSponsorCode&&signupReferralCode!==String(referralInput?.value||"").trim().toUpperCase()){
+ if(!referralPackageRulesReady||signupReferralCode!==verifiedReferralCode){
   const ready=await loadReferralPackageRules(signupReferralCode,registrationPackageSelect?.value);
   if(!ready){authMessage("Referral package permissions could not be verified. Please check the referral code.",true);return;}
  }
