@@ -1164,13 +1164,13 @@ async function refreshStudentAffiliateLink(){
  if(target)target.textContent=id;
  if(field)field.value=(id&&id!=="Not generated")?(window.location.origin+window.location.pathname+"?ref="+encodeURIComponent(id)):"Sponsor ID will appear after admin approval.";
  const cards=[...document.querySelectorAll(".referral-package-links .dash-package")];
- cards.forEach(card=>card.hidden=true);
+ cards.forEach(card=>{card.hidden=true;card.style.display="none";});
  if(!supabaseClient||!id||id==="Not generated")return;
  try{
   const {data,error}=await supabaseClient.rpc("referral_allowed_packages",{p_referral_code:id});
   if(error)throw error;
   const allowed=data?.allowed_packages||[];
-  cards.forEach(card=>{const button=card.querySelector("button");const name=button?.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];card.hidden=!allowed.includes(name);});
+  cards.forEach(card=>{const button=card.querySelector("button");const name=button?.getAttribute("onclick")?.match(/'([^']+)'/)?.[1];card.hidden=!allowed.includes(name);card.style.display=card.hidden?"none":"";});
  }catch(error){authMessage("Could not verify your referral package permissions.",true);}
 }
 async function copyPackageReferralLink(packageName){
