@@ -21,8 +21,8 @@ begin
  if old_price is null or new_price is null or new_price<=old_price then raise exception 'Invalid upgrade'; end if;
  if u is null or u !~ '^[A-Z0-9-]{8,40}$' then raise exception 'Invalid UTR'; end if;
  if exists(select 1 from public.student_profiles where upper(payment_utr)=u) then raise exception 'UTR already used'; end if;
- insert into public.package_upgrade_requests(student_id,from_package,to_package,amount,utr) values(p.id,p.package_name,p_target,new_price-old_price,u);
- return jsonb_build_object('success',true,'amount',new_price-old_price);
+ insert into public.package_upgrade_requests(student_id,from_package,to_package,amount,utr) values(p.id,p.package_name,p_target,new_price,u);
+ return jsonb_build_object('success',true,'amount',new_price);
 end $$;
 create or replace function public.admin_list_upgrades() returns table(id uuid,student_name text,from_package text,to_package text,amount numeric,utr text,created_at timestamptz) language plpgsql security definer set search_path=public,auth as $$
 begin
@@ -40,6 +40,7 @@ begin
  if not p_approve and coalesce(trim(p_note),'')='' then raise exception 'Rejection reason required'; end if;
  if p_approve then
  target_price:=case u.to_package when 'Professional Package' then 3999 when 'Premium Package' then 5999 end;
+ if u.amount is distinct from target_price then raise exception 'Incorrect upgrade amount; verify payment and reject or handle manually'; end if;
  perform set_config('app.package_upgrade','on',true);
  update public.student_profiles set package_name=u.to_package,package_price=target_price,updated_at=now() where id=u.student_id;
  end if;
