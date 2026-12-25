@@ -443,7 +443,7 @@
   <div class="student-dash-view" id="dashUpgrade" hidden>
    <div class="student-dash-head"><div><h3>Upgrade Your Package</h3><p>Choose a learning package to explore the next level.</p></div></div>
    <div id="upgradeOptions" class="dash-package-grid"></div>
-   <p class="dash-note">Pay only the price difference. Access changes after admin verifies your UTR.</p>
+   <p class="dash-note">Pay the full price of the selected higher package. Previous payments are not deducted. Access changes after admin verifies your UTR.</p>
    <p>UPI: <strong>8177977210@ptyes</strong></p>
    <label>Payment UTR / Transaction ID <input id="upgradeUtr" maxlength="40" placeholder="Enter UTR"></label>
    <p id="upgradeMsg" role="status"></p>
@@ -1192,7 +1192,7 @@ async function loadUpgradePanel(){
  const current=prices[p.package_name];if(!current)throw Error("Current package unavailable");
  const {data:history,error:h}=await supabaseClient.from("package_upgrade_requests").select("from_package,to_package,amount,status,note,created_at").eq("student_id",currentStudent.id).order("created_at",{ascending:false});if(h)throw h;
  const pending=history.some(x=>x.status==="pending");
- document.getElementById("upgradeOptions").innerHTML=Object.keys(prices).filter(k=>prices[k]>current).map(k=>'<article class="dash-package"><h4>'+k+'</h4><strong>₹'+(prices[k]-current).toLocaleString("en-IN")+'</strong><button type="button" class="btn primary small" data-upgrade="'+k+'" '+(pending?'disabled':'')+'>Submit Upgrade</button></article>').join("")||"You already have the highest package.";
+ document.getElementById("upgradeOptions").innerHTML=Object.keys(prices).filter(k=>prices[k]>current).map(k=>'<article class="dash-package"><h4>'+k+'</h4><strong>₹'+prices[k].toLocaleString("en-IN")+'</strong><button type="button" class="btn primary small" data-upgrade="'+k+'" '+(pending?'disabled':'')+'>Submit Upgrade</button></article>').join("")||"You already have the highest package.";
  document.getElementById("upgradeHistory").textContent=history.length?history.map(x=>x.from_package+" → "+x.to_package+" | ₹"+x.amount+" | "+x.status+(x.note?" | "+x.note:"")).join("\n"):"No upgrade requests.";
  document.getElementById("upgradeHistory").style.whiteSpace="pre-line";
  }catch(e){msg.textContent=e.message;}
