@@ -442,12 +442,12 @@
   </div>
   <div class="student-dash-view" id="dashUpgrade" hidden>
    <div class="student-dash-head"><div><h3>Upgrade Your Package</h3><p>Choose a learning package to explore the next level.</p></div></div>
-   <div class="dash-package-grid">
-    <article class="dash-package"><span>FOUNDATION</span><h4>Starter Package</h4><strong>₹1,999</strong><p>Core digital skills and recorded learning.</p><button class="btn outline small" type="button" onclick="selectPackage('Starter Package','₹1,999')">Explore Package</button></article>
-    <article class="dash-package featured"><span>POPULAR CHOICE</span><h4>Professional Package</h4><strong>₹3,999</strong><p>Professional skills, live training and projects.</p><button class="btn primary small" type="button" onclick="selectPackage('Professional Package','₹3,999')">Explore Package</button></article>
-    <article class="dash-package"><span>ADVANCED</span><h4>Premium Package</h4><strong>₹5,999</strong><p>Advanced learning, mentorship and portfolio work.</p><button class="btn outline small" type="button" onclick="selectPackage('Premium Package','₹5,999')">Explore Package</button></article>
-   </div>
-   <p class="dash-note">Package selection currently opens an enquiry. Paid access activation will be connected to verified payment and enrollment records.</p>
+   <div id="upgradeOptions" class="dash-package-grid"></div>
+   <p class="dash-note">Pay only the price difference. Access changes after admin verifies your UTR.</p>
+   <p>UPI: <strong>8177977210@ptyes</strong></p>
+   <label>Payment UTR / Transaction ID <input id="upgradeUtr" maxlength="40" placeholder="Enter UTR"></label>
+   <p id="upgradeMsg" role="status"></p>
+   <h4>Upgrade History</h4><div id="upgradeHistory">Loading…</div>
   </div>
   <div class="student-dash-view" id="dashLeaderboard" hidden><div class="student-dash-head"><div><h3>Leaderboard</h3><p>Student performance and referral rankings.</p></div></div><div class="dash-empty"><strong>Leaderboard is coming soon</strong><p>Rankings will appear when verified referral and learning activity data is available.</p></div></div>
   <div class="student-dash-view" id="dashTeam" hidden><div class="student-dash-head"><div><h3>My Team</h3><p>Your direct referrals and team network.</p></div></div><div class="dash-empty"><strong>No team members to display yet</strong><p>Team members will appear after referral tracking is connected and referrals are verified.</p></div></div>
@@ -1097,7 +1097,7 @@ async function loadStudentEarnings(){
  }
 
 }
-function switchStudentDashTab(tab){const nav=document.querySelector(".student-dash-nav");nav.classList.remove("menu-open");nav.querySelector(".student-mobile-toggle").setAttribute("aria-expanded","false");
+function switchStudentDashTab(tab){if(tab==="upgrade")loadUpgradePanel();const nav=document.querySelector(".student-dash-nav");nav.classList.remove("menu-open");nav.querySelector(".student-mobile-toggle").setAttribute("aria-expanded","false");
  if(tab==="upgrade"&&String(document.getElementById("dashPackageName")?.textContent||"").toLowerCase().includes("premium"))tab="overview";
  const ids={overview:"dashOverview",profile:"dashProfile",affiliate:"dashAffiliate",courses:"dashCourses",progress:"dashProgress",upgrade:"dashUpgrade",leaderboard:"dashLeaderboard",team:"dashTeam",reports:"dashReports",freelancing:"dashFreelancing",training:"dashTraining",webinars:"dashWebinars",offers:"dashOffers",targets:"dashTargets",help:"dashHelp",community:"dashCommunity",settings:"dashSettings"};
  Object.entries(ids).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel){panel.hidden=key!==tab;panel.style.display=key===tab?"block":"none";}});
@@ -1183,6 +1183,27 @@ async function sendStudentPasswordReset(){
  try{const {error}=await supabaseClient.auth.resetPasswordForEmail(currentStudent.email,{redirectTo:authRedirectUrl});if(error)throw error;authMessage("Password reset email sent. Please check your inbox.");}
  catch(error){authMessage(error.message||"Could not send password reset email.",true);}
 }
+async function loadUpgradePanel(){
+ if(!currentStudent)return;
+ const msg=document.getElementById("upgradeMsg");
+ try{
+ const {data:p,error:e}=await supabaseClient.from("student_profiles").select("package_name,account_status").eq("id",currentStudent.id).single();if(e)throw e;
+ const prices={"Starter Package":1999,"Professional Package":3999,"Premium Package":5999};
+ const current=prices[p.package_name];if(!current)throw Error("Current package unavailable");
+ const {data:history,error:h}=await supabaseClient.from("package_upgrade_requests").select("from_package,to_package,amount,status,note,created_at").eq("student_id",currentStudent.id).order("created_at",{ascending:false});if(h)throw h;
+ const pending=history.some(x=>x.status==="pending");
+ document.getElementById("upgradeOptions").innerHTML=Object.keys(prices).filter(k=>prices[k]>current).map(k=>'<article class="dash-package"><h4>'+k+'</h4><strong>₹'+(prices[k]-current).toLocaleString("en-IN")+'</strong><button type="button" class="btn primary small" data-upgrade="'+k+'" '+(pending?'disabled':'')+'>Submit Upgrade</button></article>').join("")||"You already have the highest package.";
+ document.getElementById("upgradeHistory").textContent=history.length?history.map(x=>x.from_package+" → "+x.to_package+" | ₹"+x.amount+" | "+x.status+(x.note?" | "+x.note:"")).join("\n"):"No upgrade requests.";
+ document.getElementById("upgradeHistory").style.whiteSpace="pre-line";
+ }catch(e){msg.textContent=e.message;}
+}
+document.getElementById("upgradeOptions").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-upgrade]");if(!btn)return;
+ const msg=document.getElementById("upgradeMsg"),utr=document.getElementById("upgradeUtr").value.trim();
+ if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)){msg.textContent="Enter a valid UTR.";return;}
+ btn.disabled=true;
+ try{const {error}=await supabaseClient.rpc("student_submit_upgrade",{p_target:btn.dataset.upgrade,p_utr:utr});if(error)throw error;msg.textContent="Upgrade request submitted for admin verification.";document.getElementById("upgradeUtr").value="";await loadUpgradePanel();}catch(e){msg.textContent=e.message;btn.disabled=false;}
+});
 async function loadStudentSession(){
  if(!supabaseClient)return;
  const {data:{session}}=await supabaseClient.auth.getSession();
