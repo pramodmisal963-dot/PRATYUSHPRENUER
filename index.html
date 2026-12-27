@@ -228,6 +228,13 @@
 }
 
 
+
+/* Direct student authentication on compact headers */
+.mobile-signup{display:none}
+.nav-actions .auth-nav-btn[hidden]{display:none!important}
+@media(max-width:600px){.nav-actions .auth-nav-btn:not([hidden]){display:inline-flex;flex:0 0 auto;padding:8px 9px;font-size:10px}.nav-actions .mobile-signup:not([hidden]){display:inline-flex}.nav-actions .nav-package-cta{display:none}.language-switch .language-label{display:none}.nav-wrap{gap:6px}.nav-actions{gap:4px}}
+@media(max-width:380px){.brand small{display:none}.brand-mark{width:32px;height:32px}.brand{gap:5px}.nav-actions .auth-nav-btn:not([hidden]){padding:7px 7px;font-size:9px}.language-switch button{padding:0 5px!important}.menu-toggle{min-width:30px;padding:4px!important}}
+
 /* Simplified primary navigation with an accessible Other menu */
 .nav{gap:clamp(10px,1vw,16px)}
 .nav-dropdown{position:relative;display:flex;align-items:center}
@@ -292,7 +299,7 @@
 </div>
 </div>
 </nav>
-<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button class="btn outline small" id="loginNavBtn" onclick="openModal('loginModal')">Login</button><a class="btn primary small" href="#packages">Get Started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button></div>
+<div class="nav-actions"><div class="language-switch" role="group" aria-label="Select website language"><span class="language-label" aria-hidden="true">LANG</span><button type="button" id="langEn" aria-label="Switch website language to English" aria-pressed="true">EN</button><button type="button" id="langMr" aria-label="Switch website language to Marathi" aria-pressed="false">मराठी</button></div><button type="button" class="btn outline small auth-nav-btn" id="loginNavBtn" onclick="openStudentAuth('login')">Login</button><button type="button" class="btn primary small auth-nav-btn mobile-signup" id="signupNavBtn" onclick="openStudentAuth('register')">Sign Up</button><a class="btn primary small nav-package-cta" href="#packages">Get Started ↗</a><button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">☰</button></div>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-grid">
@@ -785,7 +792,7 @@ const mrText = {
 "Submit Enquiry →":"चौकशी पाठवा →",
 "Thank you for your interest in Pratyush Skillpreneur. Submit your enquiry and our team will contact you shortly.":"Pratyush Skillpreneur मध्ये रस दाखवल्याबद्दल धन्यवाद. चौकशी पाठवा, आमची टीम लवकरच तुमच्याशी संपर्क साधेल.",
 "Home":"मुख्यपृष्ठ","About":"आमच्याबद्दल","Verticals":"विभाग","Courses":"कोर्सेस","Packages":"पॅकेजेस","Referral":"रेफरल","Projects":"प्रोजेक्ट्स","LMS":"लर्निंग पोर्टल","Career":"करिअर","Roadmap":"रोडमॅप","FAQ":"प्रश्नोत्तरे","Contact":"संपर्क",
-"Login":"लॉगिन","Get Started ↗":"सुरुवात करा ↗","About Us":"आमच्याबद्दल","Our Verticals":"आमचे विभाग","Opportunities":"संधी","Support":"मदत","Career Development":"करिअर विकास","Project Marketplace":"प्रोजेक्ट मार्केटप्लेस","Referral Model":"रेफरल मॉडेल","Learning Platform":"लर्निंग प्लॅटफॉर्म","Contact Us":"संपर्क करा","Enquiry":"चौकशी","FAQs":"प्रश्नोत्तरे","Back to top ↑":"वर जा ↑","Learn Skills. Build Careers. Create Entrepreneurs.":"कौशल्ये शिका. करिअर घडवा. उद्योजक बना.","Promoted by":"प्रस्तुतकर्ता","Learn · Practice · Build · Grow":"शिका · सराव करा · कौशल्य घडवा · प्रगती करा","© 2026 Pratyush Skillpreneur. All rights reserved.":"© 2026 Pratyush Skillpreneur. सर्व हक्क राखीव."
+"Login":"लॉगिन","Sign Up":"नोंदणी करा","Get Started ↗":"सुरुवात करा ↗","About Us":"आमच्याबद्दल","Our Verticals":"आमचे विभाग","Opportunities":"संधी","Support":"मदत","Career Development":"करिअर विकास","Project Marketplace":"प्रोजेक्ट मार्केटप्लेस","Referral Model":"रेफरल मॉडेल","Learning Platform":"लर्निंग प्लॅटफॉर्म","Contact Us":"संपर्क करा","Enquiry":"चौकशी","FAQs":"प्रश्नोत्तरे","Back to top ↑":"वर जा ↑","Learn Skills. Build Careers. Create Entrepreneurs.":"कौशल्ये शिका. करिअर घडवा. उद्योजक बना.","Promoted by":"प्रस्तुतकर्ता","Learn · Practice · Build · Grow":"शिका · सराव करा · कौशल्य घडवा · प्रगती करा","© 2026 Pratyush Skillpreneur. All rights reserved.":"© 2026 Pratyush Skillpreneur. सर्व हक्क राखीव."
 ,"Welcome back":"पुन्हा स्वागत आहे",
 "The learner login portal is a UI preview. Authentication must be connected to a secure backend.":"विद्यार्थी लॉगिन सध्या फक्त पूर्वदृश्य आहे. सुरक्षित लॉगिनसाठी बॅकएंड जोडणे आवश्यक आहे.",
 "Email or Mobile":"ईमेल किंवा मोबाईल","Enter registered email or mobile":"नोंदणीकृत ईमेल किंवा मोबाईल टाका",
@@ -853,13 +860,14 @@ let selectedLanguage="en";try{selectedLanguage=localStorage.getItem("pratyush-la
 applySiteLanguage(selectedLanguage);
 const mainNav=document.getElementById("mainNav"),menuButton=document.getElementById("menuToggle");
 const otherDropdown=document.getElementById("otherDropdown"),otherToggle=document.getElementById("otherToggle");
-if(menuButton&&mainNav)menuButton.addEventListener("click",()=>mainNav.classList.toggle("open"));
+if(menuButton&&mainNav)menuButton.addEventListener("click",()=>{const open=mainNav.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(open));});
 if(otherToggle&&otherDropdown)otherToggle.addEventListener("click",()=>{
  const isOpen=otherDropdown.classList.toggle("open");
  otherToggle.setAttribute("aria-expanded",isOpen?"true":"false");
 });
 if(mainNav)mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{
  mainNav.classList.remove("open");
+ if(menuButton)menuButton.setAttribute("aria-expanded","false");
  if(otherDropdown)otherDropdown.classList.remove("open");
  if(otherToggle)otherToggle.setAttribute("aria-expanded","false");
 }));
@@ -1000,7 +1008,7 @@ let supabaseClient = null;
 let currentStudent = null;
 const authRedirectUrl = window.location.origin + window.location.pathname;
 const STUDENT_AVATAR_BUCKET="student-avatars";
-function updateStudentNav(isLoggedIn){const l=document.getElementById("loginNavBtn");if(l)l.hidden=!!isLoggedIn;}
+function updateStudentNav(isLoggedIn){["loginNavBtn","signupNavBtn"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!!isLoggedIn;});}
 function authMessage(message,isError=false){const el=document.getElementById("authMessage");if(el){el.textContent=message;el.classList.toggle("error",isError)}const resend=document.getElementById("resendSignupEmail");if(resend)resend.hidden=!String(message).toLowerCase().includes("email not confirmed")}
 function setAuthBusy(form,busy,label){const btn=form?.querySelector('button[type="submit"]');if(btn){if(busy){btn.dataset.originalText=btn.textContent;btn.disabled=true;btn.textContent=label}else{btn.disabled=false;btn.textContent=btn.dataset.originalText||btn.textContent}}}
 function switchAuthView(view){
@@ -1275,8 +1283,7 @@ async function sendPasswordReset(){
  catch(error){authMessage(error.message||"Could not send reset email.",true)}
 }
 async function studentLogout(){if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message,true);return;}document.getElementById("studentPortalPage")?.classList.remove("active");document.body.style.overflow="";document.getElementById("studentAccountPanel").hidden=true;document.getElementById("studentAccountPanel").style.display="none";document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");currentStudent=null;authMessage("You have been logged out.");}
-const openLoginButton=document.querySelector('.nav-actions button[onclick*="loginModal"]');
-if(openLoginButton)openLoginButton.addEventListener("click",()=>{document.querySelector(".auth-tabs").hidden=false;switchAuthView("login");loadStudentSession();});
+function openStudentAuth(view){const tabs=document.querySelector(".auth-tabs");if(tabs)tabs.hidden=false;switchAuthView(view==="register"?"register":"login");openModal("loginModal");if(view==="login")loadStudentSession();}
 const supabaseScript=document.createElement("script");supabaseScript.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";supabaseScript.onload=initStudentAuth;supabaseScript.onerror=()=>authMessage("Could not load Supabase. Check your internet connection.",true);document.head.appendChild(supabaseScript);
 
 </script>
