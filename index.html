@@ -278,6 +278,7 @@
 .student-mobile-toggle{display:none}@media(max-width:760px){.student-dash-nav{display:flex;flex-direction:column;max-height:none;overflow:visible}.student-dash-nav .student-dash-brand{display:flex;justify-content:space-between;margin:0;border-bottom:0;padding:8px}.student-dash-nav .student-mobile-toggle{display:grid;place-items:center;margin-left:auto;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--wine);font-size:24px;line-height:1}.student-dash-nav:not(.menu-open)>button:not(.student-mobile-toggle){display:none}.student-dash-nav.menu-open{max-height:65vh;overflow:auto}.student-dash-nav.menu-open .student-dash-brand{border-bottom:1px solid var(--line);margin-bottom:5px}}
 .site-brand-logo{display:block;width:clamp(145px,15vw,220px);height:auto;object-fit:contain}.brand-fallback:not([hidden]){display:flex;align-items:center;gap:10px}.footer .site-brand-logo{background:#fff;border-radius:8px;padding:5px;width:200px}.footer .brand-fallback{color:white}.footer .brand-fallback small{color:#d3c2cb}@media(max-width:600px){.site-header .site-brand-logo{width:clamp(115px,30vw,155px)}.nav-wrap{gap:6px}}@media(max-width:380px){.site-header .site-brand-logo{width:clamp(100px,27vw,130px)}}
 .site-header .brand{flex:0 0 auto}.site-header .site-brand-logo{max-height:58px}.footer .site-brand-logo{max-width:100%;height:auto}@media(max-width:600px){.site-header .site-brand-logo{width:clamp(105px,28vw,150px);max-height:44px}.nav-wrap{gap:4px}}@media(max-width:380px){.site-header .site-brand-logo{width:clamp(95px,26vw,120px)}} </style>
+<link rel="stylesheet" href="assets/skill-chat.css">
 </head>
 <body>
 <div class="topbar"><div class="container"><span>✦ Learn Skills. Build Careers. Create Entrepreneurs.</span><span>Promoted by <b>PRATYUSH RETAILS PVT. LTD.</b></span></div></div>
@@ -1303,4 +1304,12 @@ const supabaseScript=document.createElement("script");supabaseScript.src="https:
  }
 })();
 </script>
+<button id="skillChatToggle" type="button" aria-controls="skillChat" aria-expanded="false">✦ Ask Skillpreneur</button>
+<section id="skillChat" role="dialog" aria-label="Skillpreneur support chat" hidden>
+<header><div><strong>Ask Skillpreneur</strong><small>Website support · Marathi / English</small></div><button id="skillChatClose" type="button" aria-label="Close chat">×</button></header>
+<div id="skillChatMessages" aria-live="polite"><p>नमस्कार! 👋 मी तुम्हाला courses, packages, registration आणि support बद्दल मार्गदर्शन करू शकतो.</p></div>
+<div id="skillChatQuick" aria-label="Quick questions"><button type="button">Packages</button><button type="button">Registration</button><button type="button">Courses</button><button type="button">Referral Support</button></div>
+<form id="skillChatForm"><input id="skillChatInput" maxlength="600" placeholder="तुमचा प्रश्न विचारा…" aria-label="Your question" required><button type="submit">Send</button></form>
+</section>
+<script src="assets/skill-chat.js" defer></script>
 </body></html>
